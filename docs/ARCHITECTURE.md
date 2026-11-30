@@ -5,9 +5,14 @@
 - Frontend and backend communicate over HTTP with JSON.
 - One reusable planet profile layout; dynamic point-of-interest content.
 - Start with local sample data, then integrate public astronomical sources.
+- Standalone Angular components, Angular Router, and HttpClient/shared service for future data access. The scaffold includes Router configuration; the HTTP service is not implemented yet.
+- Tailwind CSS plus custom CSS; TypeScript for ExpressJS; separate `client/` and `server/` package manifests and lockfiles.
+- Start with the installed Angular CLI 21.2.29, Node.js 22.14.0, and npm 11.21.2 (verified November 30, 2026). Angular 21 supports Node.js 22.14.0 per the [official compatibility table](https://angular.dev/reference/versions).
+
+Initial installed versions: Angular framework 21.2.26, project-local Angular CLI 21.2.31, Tailwind CSS 4.3.5, Express 5.3.0, and server TypeScript 5.9.3. The local CLI patch was resolved from the generated package range; the global generator remains 21.2.29. Tailwind uses its PostCSS plugin, following the [official Angular setup](https://tailwindcss.com/docs/installation/framework-guides/angular). The server uses `tsx watch` for development and `tsc` followed by Node.js for compiled execution.
 
 ## Proposed (validate during implementation)
-Use TypeScript for ExpressJS as well, Angular Router for navigation, HttpClient and a shared data service for API access. Prefer standalone Angular components if compatible with the generated project and course conventions. CSS or SCSS is open; SVG/CSS is a candidate for the orbital visualization. No 3D library needed initially.
+SVG/CSS is a candidate for the orbital visualization. No 3D library needed initially. API contracts and frontend/backend connectivity remain to be implemented in a later step.
 
 ## Repository layout
 ```text
@@ -17,7 +22,7 @@ docs/     # Shared planning and design references
 AGENTS.md
 README.md
 ```
-Separate package manifests are a simple starting option. Exact folder names, build tooling and deployment remain open.
+This layout is now initialized with separate package manifests. Deployment remains open.
 
 ## Frontend design
 - Application shell: shared header and router outlet.
@@ -35,7 +40,7 @@ These are conceptual responsibilities, not mandatory component/file names. Avoid
 | `/` | Solar system overview |
 | `/planet/:id` | Reusable planet profile |
 
-Angular owns browser navigation; Express owns API routes. Whether the deployed frontend is served by Express or separately is undecided. Angular client-side routing is a proposed implementation, not a course requirement.
+Angular owns browser navigation; Express owns API routes. Angular Router is configured with an empty route list in the scaffold; the two page routes above have not been implemented. Whether the deployed frontend is served by Express or separately is undecided.
 
 ## Proposed API contract
 | Method/path | Purpose |
@@ -56,4 +61,4 @@ Use consistent units for any scientific measurements and keep display coordinate
 NASA Image and Video Library and Solar System OpenData are candidates; NASA APOD and other services are optional. Verify availability, authentication, usage terms, attribution and response schemas before integrating. Curated local topic descriptions and hotspot coordinates may supplement external data. Keep secrets server-side; handle missing data and upstream failures.
 
 ## Open decisions
-Angular/Node versions, CSS vs SCSS, exact data schema, external providers, development proxy/CORS, deployment, default panel state and final header destinations. Use keyboard-accessible controls and a usable mobile layout; implementation details remain open.
+Exact data schema, external providers, development proxy/CORS, deployment, default panel state and final header destinations. Use keyboard-accessible controls and a usable mobile layout; implementation details remain open.

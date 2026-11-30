@@ -1,12 +1,12 @@
 # Development roadmap
 
-Milestone-based sprints, not fixed calendar weeks. Final course deadline has not been established in this documentation. Prioritize the submitted requirements over optional polish.
+Milestone-based sprints, not fixed calendar weeks. Final course deadline: December 16, 2026 (confirmed by the user). As of November 30, there are 16 days until that date. Prioritize the submitted requirements over optional polish.
 
 ## Sprint 1 — Foundation and first vertical slice
 Goal: navigate from a basic Angular homepage to a sample planet profile populated by ExpressJS.
 
-- [ ] Initialize Angular client and ExpressJS server in the repository.
-- [ ] Document prerequisites and startup commands.
+- [x] Initialize Angular client and ExpressJS server in the repository.
+- [x] Document prerequisites and startup commands.
 - [ ] Establish shared application shell and two page routes.
 - [ ] Create small local sample dataset (Earth and Mars suggested).
 - [ ] Implement planet list and detail GET endpoints.
