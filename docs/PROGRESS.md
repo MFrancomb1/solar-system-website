@@ -1,7 +1,7 @@
 # Progress and session handoff
 
 ## Current status
-Sprint 1 planned functionality is implemented. The user reports passing browser acceptance checks, including missing-planet and server-unavailable messages after the final corrections. Automated-test updates and a final verification run remain outstanding. Final course deadline: December 16, 2026.
+Sprint 1 complete as of December 1, 2026: 13 Angular tests and both production builds passed. Browser acceptance was previously performed by the student, including missing-planet and unavailable-server messages. The closeout commit is designated by the annotated local tag sprint-1. Final course deadline: December 16, 2026.
 
 ### Confirmed completed
 - Website concept and two primary wireframes developed.
@@ -11,9 +11,10 @@ Sprint 1 planned functionality is implemented. The user reports passing browser 
 - Initial context documentation prepared.
 - Planning Markdown and submitted PDF are present in the local repository (`docs/design/SEIS 622 Class Project.pdf`).
 - Angular client and minimal Express/TypeScript server initialized, with separate package manifests and lockfiles.
-- Tailwind CSS and custom CSS selected; PostCSS integration configured. The generated starter UI has been replaced by the shared shell and unstyled page views; generated tests still need updating.
+- Tailwind CSS and custom CSS selected; PostCSS integration configured. The generated starter UI has been replaced by the shared shell and unstyled page views; stale generated tests have been updated.
 - Standalone components, Router, HttpClient for future API access, backend TypeScript, and the client/server folder structure approved.
-- Client and server builds passed during the review, before the final error-state changes. The most recent Angular test run at that point had one passing test and three failing tests; it has not been rerun after those changes. Startup instructions are in README.md.
+- December 1 closeout checks passed: 13 Angular tests across three files; explicit Angular production build; Express TypeScript build. The earlier 1-passed/3-failed run is superseded. Startup and verification commands are in README.md.
+- Root title assertion now matches Solar System Explorer. Page tests provide routing and controlled HTTP fixtures, covering loading, success, empty results, 404, server/network failures, route changes, recovery and request cancellation without a live backend.
 - Student implemented local Earth/Mars data, summary/detail Express endpoints, frontend types, PlanetService with HttpClient, and Angular's development proxy for /api requests.
 - Student implemented the shared application shell, overview links, and reusable /planet/:id profile using paramMap, switchMap, AsyncPipe and RouterLink. Views remain unstyled by request.
 - User initially reported passing normal navigation, direct profile entry/refresh, data/proxy checks, history and keyboard navigation, with error messages failing. After applying the provided error-state examples, the user confirmed the error messages work. These are user-reported results, not browser tests performed by Codex.
@@ -22,19 +23,36 @@ Sprint 1 planned functionality is implemented. The user reports passing browser 
 - Installed tooling verified: Angular CLI 21.2.29, Node.js 22.14.0, npm 11.21.2. Start with these versions.
 
 ### Not yet verified
-The final error-state changes have not been followed by another build or automated-test run. Codex has not independently performed browser acceptance checks. External API integration and deployment remain unimplemented/unverified and are later work. No server test suite has been added.
+Codex has not independently performed browser acceptance checks or production deployment verification. Page tests run in Angular's test environment with an HTTP testing backend, not a live Express/proxy connection. External API integration and deployment remain later work. No server test suite has been added. Dependency audits were not rerun during closeout.
 
 ### Next steps
-1. Update the root title test to expect Solar System Explorer.
-2. Supply route context and controlled service/HTTP responses in page tests so they do not depend on a live Express server. Check successful, loading and failed request behavior.
-3. Rerun client/server builds and Angular tests against the final implementation; record actual results and any remaining limitations before closing Sprint 1 verification.
-4. Continue guided practice: give the student an opportunity to implement first, then review or rewrite when requested. Revisit the request-state/RxJS explanation when the student has time.
-5. After Sprint 1 closeout, proceed to the already planned Sprint 2 orbital overview and eight selectable planets. Do not begin later-sprint work automatically.
+1. Begin the already planned Sprint 2 orbital overview and eight selectable planets when requested; no Sprint 2 implementation was performed during closeout.
+2. Continue guided practice: give the student an opportunity to implement first, then review or rewrite when requested. Revisit the request-state/RxJS and test-fixture explanations when the student has time.
+3. Assess external-source availability and production hosting during their planned work; existing dependency audit findings remain tracked below.
+4. Publish the closeout commit and sprint-1 tag to origin only when requested. The current request authorizes local commit/tag creation, not a push.
 
 ### Open issues
-No remaining normal-flow or error-message browser failures are reported by the user. Automated-test closeout remains open: the root test expects the starter title, the profile fixture lacks ActivatedRoute, and the overview fixture uses real HTTP instead of controlled test data. Error handling may change the overview test result; the earlier 1-passed/3-failed result must not be treated as a post-fix test run. No implementation blocker was identified for the current slice. Future contract extensions, external API access, deployment and header destinations remain open; development connectivity uses Angular's proxy. The submitted baseline remains in effect. Previously recorded dependency audit findings remain unresolved: 16 moderate client findings in the Angular CLI chain (minimatch advisory GHSA-g3hv-75wg-m249), zero reported by the initial server installation audit. Audits were not rerun this session.
+No remaining Sprint 1 test failures or user-reported browser acceptance failures are known. No implementation blocker was identified. Future contract extensions, external API access, deployment and header destinations remain open; development connectivity uses Angular's proxy. The submitted baseline remains in effect. Previously recorded dependency audit findings remain unresolved: 16 moderate client findings in the Angular CLI chain (minimatch advisory GHSA-g3hv-75wg-m249), zero reported by the initial server installation audit. Those are historical audit results, not fresh closeout results; audits were not rerun. Production builds do not establish that deployment or external integrations work.
 
 ## Session log
+
+### 2026-12-01 — Sprint 1 test closeout and milestone
+- Goal: correct stale test expectations/fixtures, run requested verification, refresh documentation status, and commit/tag Sprint 1.
+- Completed: corrected the root title assertion; replaced generated page smoke tests with HTTP-backed component and Router harness tests using typed Earth/Mars fixtures; confirmed normal and failure states, same-component route changes, recovery after a 404, and cancellation of an obsolete request. Refreshed README startup/status/verification guidance, architecture implementation status, and all Sprint 1 roadmap checkboxes. No application runtime behavior or later-sprint scope changed.
+- Files changed: client/src/app/app.spec.ts; client/src/app/pages/solar-system/solar-system.spec.ts; client/src/app/pages/planet-profile/planet-profile.spec.ts; README.md; docs/ARCHITECTURE.md; docs/ROADMAP.md; docs/PROGRESS.md. The pending, previously authorized client/tsconfig.app.json rootDir fix is included in the milestone commit.
+- Technical decisions (and rationale): use provideHttpClient followed by provideHttpClientTesting, HttpTestingController and http.verify to supply/check requests without a real backend; use provideRouter with production routes and RouterTestingHarness for actual ActivatedRoute context and component reuse. No new dependencies. An annotated sprint-1 tag identifies the closeout commit; no push was requested. Architecture and roadmap changes reconcile status, not scope or design decisions.
+- Verification: client command node node_modules/@angular/cli/bin/ng.js test --watch=false passed all 13 tests in 3 files (2 app, 5 overview, 6 profile). Client command node node_modules/@angular/cli/bin/ng.js build --configuration production passed. Server npm run build passed (TypeScript compilation). git diff --check passed. Angular checks ran outside the sandbox because of compiler subprocess restrictions. Browser acceptance results remain the student's previously reported results; no fresh browser, live Express/proxy, deployment or dependency-audit check was performed.
+- Blockers / known issues: none blocking Sprint 1 closeout. Historical dependency audit findings remain tracked; there is no automated Express suite or browser end-to-end suite.
+- Next steps: proceed to Sprint 2 when requested, preserve the student's practice-first workflow, and push the milestone commit/tag only with authorization. The final response reports the actual commit/tag result.
+
+### 2026-12-01 — Explicit client TypeScript source root
+- Goal: fix the reported tsconfig.app.json common-source-directory diagnostic.
+- Completed: added compilerOptions.rootDir = ./src to client/tsconfig.app.json, matching the existing source tree and include pattern.
+- Files changed: client/tsconfig.app.json and docs/PROGRESS.md.
+- Decisions (and rationale): explicitly declare the application source root rather than relying on compiler inference; keep the change scoped to the application config. No dependency, architecture or sprint-scope changes.
+- Verification: node node_modules/typescript/bin/tsc --project tsconfig.app.json --noEmit passed; npm run build passed outside the sandbox; git diff --check passed. Installed project TypeScript is 5.9.3. The reported diagnostic links to TypeScript 6 migration guidance, but the editor's active TypeScript version was not independently verified.
+- Blockers / known issues: editor diagnostic clearance cannot be directly observed by Codex. Existing generated-test corrections remain outstanding; tests were not rerun for this configuration-only fix.
+- Next steps: confirm the editor clears the diagnostic; reload its TypeScript server if it retains stale diagnostics. Continue the already recorded Sprint 1 test closeout. No commit or push performed.
 
 ### 2026-11-30 — Sprint 1 session completion and final handoff
 - Goal: record the completed first vertical slice and acceptance results without making additional application changes.

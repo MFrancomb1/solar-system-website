@@ -1,20 +1,22 @@
 # Development roadmap
 
-Milestone-based sprints, not fixed calendar weeks. Final course deadline: December 16, 2026 (confirmed by the user). As of November 30, there are 16 days until that date. Prioritize the submitted requirements over optional polish.
+Milestone-based sprints, not fixed calendar weeks. Final course deadline: December 16, 2026 (confirmed by the user). Prioritize the submitted requirements over optional polish. Sprint 1 closed December 1, 2026; milestone tag: `sprint-1`.
 
 ## Sprint 1 — Foundation and first vertical slice
 Goal: navigate from a basic Angular homepage to a sample planet profile populated by ExpressJS.
 
 - [x] Initialize Angular client and ExpressJS server in the repository.
 - [x] Document prerequisites and startup commands.
-- [ ] Establish shared application shell and two page routes.
-- [ ] Create small local sample dataset (Earth and Mars suggested).
-- [ ] Implement planet list and detail GET endpoints.
-- [ ] Connect Angular data service to backend; configure development proxy or CORS as appropriate.
-- [ ] Add simple clickable planet placeholders and render selected planet name/description.
-- [ ] Verify routing, valid JSON, unknown IDs, and browser/server errors; commit milestone when requested.
+- [x] Establish shared application shell and two page routes.
+- [x] Create small local sample dataset (Earth and Mars).
+- [x] Implement planet list and detail GET endpoints.
+- [x] Connect Angular data service to backend and configure development proxy.
+- [x] Add simple clickable planet names and render selected planet name/description.
+- [x] Verify routing, valid JSON, unknown IDs, and browser/server errors; commit and tag the requested milestone.
 
 Acceptance: documented startup works; both views render; clicking a sample planet opens its profile with backend-supplied data; relevant checks pass or limitations are recorded. No detailed graphics or external APIs required yet.
+
+Closeout evidence: 13 Angular tests passed; Angular production and Express TypeScript builds passed. The student reported passing browser acceptance, including missing-planet and unavailable-server messages. Tests use controlled HTTP responses and real Angular routing; no Express test suite or browser automation was added. Existing dependency audit findings remain documented in PROGRESS.md. Later sprint objectives are unchanged.
 
 ## Sprint 2 — Interactive solar system
 Implement all eight planet markers, orbital paths, hover/focus tooltips, and direct navigation. Use stylized spacing and accessible controls. Acceptance: all eight planets can be selected and route correctly. Animation is optional at this stage.

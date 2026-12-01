@@ -1,22 +1,77 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { provideRouter } from '@angular/router';
+import { PlanetSummary } from '../../../models/planet';
+import { routes } from '../../app.routes';
 import { SolarSystem } from './solar-system';
 
+const planets: PlanetSummary[] = [
+  { id: 'earth', name: 'Earth', orbitalOrder: 3 },
+  { id: 'mars', name: 'Mars', orbitalOrder: 4 },
+];
+
 describe('SolarSystem', () => {
-  let component: SolarSystem;
   let fixture: ComponentFixture<SolarSystem>;
+  let http: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SolarSystem],
+      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
+    http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(SolarSystem);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
+    fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  afterEach(() => http.verify());
+
+  it('shows loading while the planet request is pending', () => {
+    const request = http.expectOne({ method: 'GET', url: '/api/planets' });
+    expect(fixture.nativeElement.querySelector('[role="status"]').textContent)
+      .toContain('Loading planets');
+
+    request.flush(planets);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="status"]')).toBeNull();
+  });
+
+  it('renders backend-supplied planet names with profile links', () => {
+    http.expectOne({ method: 'GET', url: '/api/planets' }).flush(planets);
+    fixture.detectChanges();
+
+    const links = Array.from(fixture.nativeElement.querySelectorAll('a')) as HTMLAnchorElement[];
+    expect(links.map(link => link.textContent?.trim())).toEqual(['Earth', 'Mars']);
+    expect(links.map(link => link.getAttribute('href')))
+      .toEqual(['/planet/earth', '/planet/mars']);
+  });
+
+  it('explains when no planets are available', () => {
+    http.expectOne('/api/planets').flush([]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('No planets available.');
+    expect(fixture.nativeElement.querySelector('a')).toBeNull();
+  });
+
+  it('shows an error instead of loading when the server returns a failure', () => {
+    http.expectOne('/api/planets').flush('Unavailable', {
+      status: 503, statusText: 'Service Unavailable',
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent)
+      .toContain('Unable to load planets.');
+    expect(fixture.nativeElement.querySelector('[role="status"]')).toBeNull();
+  });
+
+  it('shows an error for a connection failure', () => {
+    http.expectOne('/api/planets').error(new ProgressEvent('error'));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent)
+      .toContain('Unable to load planets.');
   });
 });
