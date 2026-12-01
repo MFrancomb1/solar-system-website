@@ -11,7 +11,7 @@ Goal: navigate from a basic Angular homepage to a sample planet profile populate
 - [ ] Create small local sample dataset (Earth and Mars suggested).
 - [ ] Implement planet list and detail GET endpoints.
 - [ ] Connect Angular data service to backend; configure development proxy or CORS as appropriate.
-- [ ] Add simple clickable planet placeholders and render selected planet name/introduction.
+- [ ] Add simple clickable planet placeholders and render selected planet name/description.
 - [ ] Verify routing, valid JSON, unknown IDs, and browser/server errors; commit milestone when requested.
 
 Acceptance: documented startup works; both views render; clicking a sample planet opens its profile with backend-supplied data; relevant checks pass or limitations are recorded. No detailed graphics or external APIs required yet.

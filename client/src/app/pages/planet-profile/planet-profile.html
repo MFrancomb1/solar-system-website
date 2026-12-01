@@ -1,0 +1,16 @@
+<a routerLink="/">Back to the solar system</a>
+
+@if (state$ | async; as state) {
+  @switch (state.status) {
+    @case ('loading') {
+      <p>Loading planet…</p>
+    }
+    @case ('success') {
+      <h2>{{ state.planet.name }}</h2>
+      <p>{{ state.planet.description }}</p>
+    }
+    @case ('error') {
+      <p role="alert">{{ state.message }}</p>
+    }
+  }
+}

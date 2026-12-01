@@ -1,0 +1,23 @@
+@if (state$ | async; as state) {
+  @switch (state.status) {
+    @case ('loading') {
+      <p role="status">Loading planets…</p>
+    }
+    @case ('success') {
+      <ul>
+        @for (planet of state.planets; track planet.id) {
+          <li>
+            <a [routerLink]="['/planet', planet.id]">
+              {{ planet.name }}
+            </a>
+          </li>
+        } @empty {
+          <li>No planets available.</li>
+        }
+      </ul>
+    }
+    @case ('error') {
+      <p role="alert">{{ state.message }}</p>
+    }
+  }
+}

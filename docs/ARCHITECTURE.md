@@ -42,18 +42,60 @@ These are conceptual responsibilities, not mandatory component/file names. Avoid
 
 Angular owns browser navigation; Express owns API routes. Angular Router is configured with an empty route list in the scaffold; the two page routes above have not been implemented. Whether the deployed frontend is served by Express or separately is undecided.
 
-## Proposed API contract
+## Initial API contract (confirmed)
+
+This is the Sprint 1 contract. The user will implement the initial Express routes manually before Codex reviews or rewrites them. Angular connectivity and views are deferred until that work is ready.
+
 | Method/path | Purpose |
 | --- | --- |
 | GET `/api/planets` | List planet summaries |
-| GET `/api/planets/:id` | Planet details and initial points of interest |
+| GET `/api/planets/:id` | Retrieve one planet's details |
 
-A separate points-of-interest endpoint can be added if needed; do not require it before the initial slice. Return a 404 for unknown planet IDs. Define response types together before expanding the API.
+Both endpoints require no request body, query parameters or authentication. Successful responses use HTTP 200 and JSON. Return the array/object directly, without a `data` wrapper.
 
-Illustrative data fields (not a finalized schema):
-- Planet summary: stable slug/id, name, orbital order, display color.
-- Planet detail: summary fields, introduction, image reference, points of interest.
-- Point of interest: id, title, description, normalized image-relative hotspot coordinates, optional media and source link.
+| Field | Type | Summary | Detail | Meaning |
+| --- | --- | --- | --- | --- |
+| `id` | string | Required | Required | Unique, stable lowercase slug, initially `earth` or `mars`; URL lookup uses an exact match |
+| `name` | string | Required | Required | Nonempty display name, initially `Earth` or `Mars` |
+| `orbitalOrder` | number | Required | Required | Unique integer 1–8, counting outward from the Sun; Earth is 3 and Mars is 4 |
+| `description` | string | Omitted | Required | Nonempty plain-text introductory description; the JSON field is `description`, not `introduction` |
+
+GET `/api/planets` returns summaries sorted by ascending `orbitalOrder`:
+
+```json
+[
+  { "id": "earth", "name": "Earth", "orbitalOrder": 3 },
+  { "id": "mars", "name": "Mars", "orbitalOrder": 4 }
+]
+```
+
+GET `/api/planets/earth` returns one detail object, for example:
+
+```json
+{
+  "id": "earth",
+  "name": "Earth",
+  "orbitalOrder": 3,
+  "description": "Earth is the third planet from the Sun."
+}
+```
+
+Descriptions are sample content and can be edited without changing the contract. GET `/api/planets/mars` returns the corresponding Mars object. An ID absent from the current dataset (including `Earth`, `pluto`, or a not-yet-populated planet) returns HTTP 404 with:
+
+```json
+{
+  "error": {
+    "code": "PLANET_NOT_FOUND",
+    "message": "Planet not found."
+  }
+}
+```
+
+An empty collection returns HTTP 200 with `[]`. No write endpoints or database are needed for this step. Keep one local array of detail records and derive summaries from it to avoid duplicated data. These API paths are distinct from Angular's future `/planet/:id` browser route.
+
+## Future contract extensions (not implemented)
+
+Display colors, image references, points of interest, media and source links are deferred. A point of interest may later include id, title, description, normalized image-relative hotspot coordinates, and optional media/source links. A separate points-of-interest endpoint can be added if needed. Prefer additive extensions; renaming existing fields or changing their types requires coordinated server/client updates.
 
 Use consistent units for any scientific measurements and keep display coordinates separate from scientific orbital or geographic data. Hotspot placement should not imply precise geography unless verified.
 
@@ -61,4 +103,4 @@ Use consistent units for any scientific measurements and keep display coordinate
 NASA Image and Video Library and Solar System OpenData are candidates; NASA APOD and other services are optional. Verify availability, authentication, usage terms, attribution and response schemas before integrating. Curated local topic descriptions and hotspot coordinates may supplement external data. Keep secrets server-side; handle missing data and upstream failures.
 
 ## Open decisions
-Exact data schema, external providers, development proxy/CORS, deployment, default panel state and final header destinations. Use keyboard-accessible controls and a usable mobile layout; implementation details remain open.
+Future data-schema extensions, external providers, development proxy/CORS, deployment, default panel state and final header destinations. Use keyboard-accessible controls and a usable mobile layout; implementation details remain open.
