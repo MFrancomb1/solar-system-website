@@ -31,13 +31,15 @@ Acceptance: the static diagram shows the Sun and all eight correctly ordered orb
 
 Completed December 3, 2026. The student implemented the static map and confirmed it meets the planned milestone. Codex reviewed the final source and supplied screenshot; all 14 Angular tests across four files and the Angular production build passed. The orbital-map test is a creation smoke test; visual acceptance is based on the student's browser result and screenshot, without independent browser automation. API integration remains milestone 2.2. Component sizing, screen coverage and closer visual matching to the wireframe remain milestone 2.5.
 
-### 2.2 — API integration
-- [ ] Review and verify the student's existing backend additions: eight local planet records and required description in list responses. Preserve sorted summaries, detail responses, exact-ID 404 behavior and the empty-list contract.
-- [ ] Coordinate frontend summary types and test fixtures with the revised contract.
-- [ ] Pass API data from the page's success state to the child. Remove temporary planet records while retaining frontend display configuration.
-- [ ] Preserve loading, empty and request-failure handling. Verify both endpoints and the live development proxy.
+### 2.2 — API integration (complete)
+- [x] Review and verify the student's existing backend additions: eight local planet records and required description in list responses. Preserve sorted summaries, detail responses, exact-ID 404 behavior and the empty-list contract.
+- [x] Coordinate frontend summary types and test fixtures with the revised contract.
+- [x] Pass API data from the page's success state to the child. Remove temporary planet records while retaining frontend display configuration.
+- [x] Preserve loading, empty and request-failure handling. Verify both endpoints and the live development proxy.
 
-Acceptance: all eight markers use Express-supplied planet data, including descriptions available without per-hover requests. Current server edits are partial implementation pending these checks.
+Acceptance: all eight markers use Express-supplied planet data, including descriptions available without per-hover requests.
+
+Completed December 3, 2026. The student implemented the required signal input, computed rendering, revised contract/fixtures and success-state mounting. All 15 Angular tests passed at closeout, including a regression test for input-driven subset rendering, API content preservation and input replacement. Both builds and live direct/proxied API checks passed during the preceding integration review; application runtime code was unchanged for this test/documentation closeout. All eight ordered summaries and detail records matched through both ports, and exact-ID 404 responses were verified. The student reported the SVG and eight links rendering with both apps running. Empty-list behavior is supported by source review and controlled HTTP tests; no live server dataset mutation or independent interactive browser check was performed. Milestone 2.3 is next.
 
 ### 2.3 — Interactivity
 - [ ] Show transient name/description tooltips on pointer hover and keyboard focus, with suitable pointer and focus styling.

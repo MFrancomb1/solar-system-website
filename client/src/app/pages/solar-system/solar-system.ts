@@ -1,13 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import {
-  Observable,
-  catchError,
-  map,
-  of,
-  startWith
-} from 'rxjs';
+import { Observable, catchError, map, of, startWith } from 'rxjs';
 import { OrbitalMap } from './orbital-map/orbital-map';
 
 import { PlanetService } from '../../services/planet-service';

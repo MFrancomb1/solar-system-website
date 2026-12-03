@@ -1,9 +1,8 @@
 export interface PlanetSummary {
     id: string,
     name: string,
-    orbitalOrder: number
+    orbitalOrder: number;
+    description: string;
 }
 
-export interface PlanetDetail extends PlanetSummary {
-    description: string
-}
+export type PlanetDetail = PlanetSummary;

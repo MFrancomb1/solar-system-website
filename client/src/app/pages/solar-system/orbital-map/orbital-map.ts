@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
+import { PlanetSummary } from '../../../../models/planet';
 
 interface PlanetDisplayConfig {
   orbitalRadius: number;
@@ -16,6 +17,8 @@ interface PlanetDisplayConfig {
 export class OrbitalMap {
   readonly centerX = 500;
   readonly centerY = 500;
+
+  readonly planets = input.required<PlanetSummary[]>();
 
   readonly planetConfigs: Record<string, PlanetDisplayConfig> = {
     mercury: {
@@ -68,19 +71,25 @@ export class OrbitalMap {
     }
   }
 
-  readonly planets = Object.entries(this.planetConfigs).map(
-    ([id, config]) => {
+  readonly renderedPlanets = computed(() =>
+    this.planets().flatMap(planet => {
+      const config = this.planetConfigs[planet.id];
+
+      if (!config) {
+        return [];
+      }
+
       const angleRadians = config.angleDegrees * Math.PI / 180;
 
-      return {
-        id,
+      return [{
+        ...planet,
         ...config,
         x: this.centerX +
           config.orbitalRadius * Math.cos(angleRadians),
         y: this.centerY +
           config.orbitalRadius * Math.sin(angleRadians),
-      };
-    }
+      }];
+    })
   );
 
 }

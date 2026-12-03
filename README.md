@@ -8,7 +8,7 @@ Angular / TypeScript frontend with Tailwind CSS and custom CSS; Node.js / Expres
 ## Status
 Sprint 1 completed December 1, 2026, with backend-supplied planet links, one reusable profile and loading/error handling. At closeout, all 13 Angular tests and both production builds passed; these are historical results, not verification of current Sprint 2 edits. Milestone tag: `sprint-1`. Final course deadline: December 16, 2026.
 
-Sprint 2 milestone 2.1 is complete (December 3, 2026). The student implemented a static SVG overview with a centered Sun, eight orbital paths and eight markers, typed display configuration, Angular bindings, `@for` loops and basic scaling. All 14 Angular tests and the Angular production build passed at this checkpoint; the student accepted the supplied browser screenshot. Component sizing and closer wireframe styling remain milestone 2.5. Local uncommitted milestone 2.2 backend work adds all eight planets and description in list responses; the 2.1 checkpoint retains the Sprint 1 Earth/Mars backend. Frontend summary types/fixtures, map API integration and live verification remain milestone 2.2 work.
+Sprint 2 milestones 2.1 and 2.2 are complete (December 3, 2026). The orbital overview now renders eight Express-supplied planets using a required signal input, computed drawing records, typed frontend display configuration and reusable SVG loops. The page preserves loading, empty and error states plus profile links. All 15 Angular tests passed at 2.2 closeout; both builds and live direct/proxied API checks passed during the preceding integration review. Successful browser rendering is student-reported. Milestone 2.1 checkpoint: `9d98c0c`. Hover/focus interaction is next in 2.3, and component sizing and closer wireframe styling remain 2.5.
 
 ## Documentation
 - [Project requirements](docs/PROJECT.md)
@@ -29,7 +29,7 @@ npm ci
 npm start
 ```
 
-Visit `http://localhost:4200` to see the static orbital map and the planet links returned by Express. Profiles use `/planet/:id`, for example `/planet/earth`. The committed 2.1 backend contains Earth and Mars; local uncommitted 2.2 edits expand it to all eight planets. Live verification of the expanded dataset is part of milestone 2.2. Tailwind is imported in `client/src/styles.css` and processed through `client/.postcssrc.json`; basic orbital styling is implemented.
+Visit `http://localhost:4200` to see the API-fed orbital map and eight planet links. Profiles use `/planet/:id`, for example `/planet/earth`. Keep Express running for the overview to load. Local milestone 2.2 changes contain all eight planets and have passed live API/proxy checks; the earlier 2.1 commit retains the Earth/Mars backend. Tailwind is imported in `client/src/styles.css` and processed through `client/.postcssrc.json`; basic orbital styling is implemented.
 
 In the second terminal, start Express:
 

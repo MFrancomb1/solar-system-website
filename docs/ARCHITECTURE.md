@@ -27,7 +27,7 @@ This layout is now initialized with separate package manifests. Deployment remai
 ## Frontend implementation and planned extensions
 - Application shell: shared header and router outlet (implemented).
 - Solar system page: backend-supplied planet links (implemented); owns API loading/success/empty/error handling and, when the map is connected, profile navigation.
-- Orbital-map child: `client/src/app/pages/solar-system/orbital-map/`. Milestone 2.1 is complete: the student mounted the child above the page's request-state block and implemented the static Sun, eight orbital paths and eight markers. Typed frontend configuration keyed by planet ID supplies display settings; Object.entries/array map calculates positions and two `@for` loops render the paths and markers through SVG attribute bindings. API inputs, interaction and selection outputs remain later Sprint 2 milestones. Basic scaling is implemented; component sizing and closer wireframe styling remain milestone 2.5.
+- Orbital-map child: `client/src/app/pages/solar-system/orbital-map/`. Milestones 2.1 and 2.2 are complete. The child receives API summaries through a required signal input; computed render records combine those summaries with ID-keyed frontend display configuration and calculated positions. Two `@for` loops render paths and markers through SVG attribute bindings. The parent mounts the map only for successful nonempty results, retaining loading/empty/error messages and profile links. Records without display configuration are skipped. Interaction and selection outputs remain later Sprint 2 milestones. Basic scaling is implemented; component sizing and closer wireframe styling remain milestone 2.5.
 - Planet profile page: reads route IDs through paramMap/switchMap and displays the name/description (implemented); selected-hotspot state is later work.
 - Planet viewer and information panel: images, hotspots and topic switching are planned for Sprint 3.
 - PlanetService: centralizes typed HTTP requests (implemented); components own loading/success/error view states and templates render them through AsyncPipe.
@@ -35,6 +35,8 @@ This layout is now initialized with separate package manifests. Deployment remai
 Development requests use relative /api URLs. Angular's development server forwards /api/** to Express on localhost:3000 through client/proxy.conf.json. Production hosting and connectivity are still open.
 
 Page tests use provideHttpClientTesting/HttpTestingController for controlled responses and provideRouter with the real route definitions. Profile tests use RouterTestingHarness to verify route parameters, reuse, errors and recovery without a live backend. client/tsconfig.app.json explicitly sets rootDir to ./src.
+
+Orbital-map tests supply the required input through fixture.componentRef.setInput before first rendering. A focused regression verifies a supplied subset, preservation of API fields, corresponding SVG paths/markers and reactive removal when the input is replaced with an empty list.
 
 Keep the existing pages/services/models layout and avoid additional component splitting until needed.
 
@@ -58,7 +60,7 @@ Angular owns browser navigation; Express owns API routes. Both browser routes ar
 
 ## Sprint 1 API contract (implemented baseline)
 
-This contract describes the verified Sprint 1 closeout using local Earth/Mars records. The student implemented the API and Angular connection/views with guided review. The current working tree includes the Sprint 2 backend extension described below; coordinated frontend updates and live verification are pending. External data integration is deferred to Sprint 4.
+This contract describes the verified Sprint 1 closeout using local Earth/Mars records and is retained as the milestone 2.1 checkpoint baseline. The student implemented the API and Angular connection/views with guided review. The current working tree implements the Sprint 2 extension described below, including coordinated frontend updates and live verification. External data integration is deferred to Sprint 4.
 
 | Method/path | Purpose |
 | --- | --- |
@@ -107,14 +109,14 @@ Descriptions are sample content and can be edited without changing the contract.
 
 An empty collection returns HTTP 200 with `[]`. No write endpoints or database are needed for this step. Keep one local array of detail records and derive summaries from it to avoid duplicated data. These API paths are distinct from Angular's implemented `/planet/:id` browser route.
 
-## Sprint 2 API extension (approved; integration pending)
+## Sprint 2 API extension (implemented and verified)
 
-- Expand the local dataset to Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune, with orbitalOrder values 1 through 8. The list remains sorted by ascending orbitalOrder.
-- Require the existing `description` field in list summaries as well as details. A Sprint 2 summary contains `id`, `name`, `orbitalOrder` and `description`; do not introduce a separate `summary` field. Descriptions support tooltips without per-hover HTTP requests.
-- Add required `description: string` to the frontend PlanetSummary contract and coordinate summary test fixtures. PlanetDetail continues to include description through its summary contract; the detail response shape does not change.
+- The local dataset contains Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune, with orbitalOrder values 1 through 8. The list remains sorted by ascending orbitalOrder.
+- The existing `description` field is required in list summaries as well as details. A Sprint 2 summary contains `id`, `name`, `orbitalOrder` and `description`, without a separate `summary` field. Descriptions are available for later tooltips without per-hover HTTP requests.
+- Frontend PlanetSummary requires `description: string`, and summary test fixtures include it. PlanetDetail is a named alias of PlanetSummary while both shapes match; the detail response shape does not change.
 - Preserve direct JSON responses, HTTP 200 with `[]` for an empty list, exact case-sensitive ID lookup, and the existing HTTP 404 error shape. The detail endpoint and browser routes remain unchanged.
-- As inspected December 3, the student's server source contains all eight records in order and includes description in the list response. The route currently preserves the array's existing order. Frontend summary types/fixtures still use the Sprint 1 shape; live endpoint and API/proxy verification remain pending. This is partial implementation, not milestone 2.2 acceptance.
-- These backend additions are uncommitted milestone 2.2 work and are excluded from the milestone 2.1 static-map checkpoint. That checkpoint retains the verified Sprint 1 backend contract.
+- Verified December 3: all eight ordered summaries and matching detail records returned through Express on port 3000 and Angular's proxy on port 4200. Unknown/case-mismatched IDs returned the agreed JSON error with HTTP 404. The list route preserves the local array's existing order. The student reports successful API-fed map/list rendering; source review, controlled HTTP tests and the child-input regression cover the preserved request states and input updates.
+- Milestone 2.2 is complete; its implementation and verification are included in the milestone 2.2 checkpoint. The earlier milestone 2.1 checkpoint retains the verified Sprint 1 backend contract.
 
 ## Future contract extensions (not implemented)
 

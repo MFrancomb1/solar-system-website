@@ -6,7 +6,7 @@ const port = Number(process.env['PORT'] ?? 3000);
 
 
 app.get("/api/planets", (req: Request, res: Response) => {
-  res.status(200).json(planets.map(({id, name, orbitalOrder}) => ({id, name, orbitalOrder})));
+  res.status(200).json(planets.map(({id, name, orbitalOrder, description}) => ({id, name, orbitalOrder, description})));
 })
 
 app.get('/api/planets/:id', (req: Request, res: Response) => {
