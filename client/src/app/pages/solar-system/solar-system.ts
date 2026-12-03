@@ -8,6 +8,7 @@ import {
   of,
   startWith
 } from 'rxjs';
+import { OrbitalMap } from './orbital-map/orbital-map';
 
 import { PlanetService } from '../../services/planet-service';
 import { PlanetSummary } from '../../../models/planet';
@@ -19,7 +20,7 @@ type SolarSystemState =
 
 @Component({
   selector: 'app-solar-system',
-  imports: [AsyncPipe, RouterLink],
+  imports: [AsyncPipe, RouterLink, OrbitalMap],
   templateUrl: './solar-system.html',
   styleUrl: './solar-system.css',
 })

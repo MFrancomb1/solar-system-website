@@ -19,7 +19,48 @@ Acceptance: documented startup works; both views render; clicking a sample plane
 Closeout evidence: 13 Angular tests passed; Angular production and Express TypeScript builds passed. The student reported passing browser acceptance, including missing-planet and unavailable-server messages. Tests use controlled HTTP responses and real Angular routing; no Express test suite or browser automation was added. Existing dependency audit findings remain documented in PROGRESS.md. Later sprint objectives are unchanged.
 
 ## Sprint 2 — Interactive solar system
-Implement all eight planet markers, orbital paths, hover/focus tooltips, and direct navigation. Use stylized spacing and accessible controls. Acceptance: all eight planets can be selected and route correctly. Animation is optional at this stage.
+Goal: build the native SVG/CSS orbital overview established in [the Sprint 2 kickoff](Sprint-2-kickoff.md), using the submitted homepage wireframe. Work through each milestone with explanation, student implementation and review before continuing. No new visualization dependencies are needed.
+
+### 2.1 — Static SVG foundation (complete)
+- [x] Render the orbital-map child inside the existing solar-system page.
+- [x] Establish a fixed viewBox, centered Sun, eight circular paths and eight planet markers using temporary typed development data.
+- [x] Keep display configuration keyed by planet ID, with orbital radius, visual radius, initial angle and color; compute marker coordinates using cosine and sine.
+- [x] Explain SVG attributes, Angular bindings and coordinate math. Label sizes and distances not to scale and provide basic CSS scaling.
+
+Acceptance: the static diagram shows the Sun and all eight correctly ordered orbits and markers, with no claim of current astronomical positions. Begin with a Sun-and-one-orbit exercise, then review before expanding it.
+
+Completed December 3, 2026. The student implemented the static map and confirmed it meets the planned milestone. Codex reviewed the final source and supplied screenshot; all 14 Angular tests across four files and the Angular production build passed. The orbital-map test is a creation smoke test; visual acceptance is based on the student's browser result and screenshot, without independent browser automation. API integration remains milestone 2.2. Component sizing, screen coverage and closer visual matching to the wireframe remain milestone 2.5.
+
+### 2.2 — API integration
+- [ ] Review and verify the student's existing backend additions: eight local planet records and required description in list responses. Preserve sorted summaries, detail responses, exact-ID 404 behavior and the empty-list contract.
+- [ ] Coordinate frontend summary types and test fixtures with the revised contract.
+- [ ] Pass API data from the page's success state to the child. Remove temporary planet records while retaining frontend display configuration.
+- [ ] Preserve loading, empty and request-failure handling. Verify both endpoints and the live development proxy.
+
+Acceptance: all eight markers use Express-supplied planet data, including descriptions available without per-hover requests. Current server edits are partial implementation pending these checks.
+
+### 2.3 — Interactivity
+- [ ] Show transient name/description tooltips on pointer hover and keyboard focus, with suitable pointer and focus styling.
+- [ ] Provide accessible named controls, keyboard activation and an output emitting the selected planet ID. Keep interaction state local to the child; the Sun is visual only.
+- [ ] Prevent tooltip clipping and obstruction of planet activation. Do not add a persistent selection panel.
+
+Acceptance: every planet can be focused and activated by keyboard or pointer, and its brief information is readable.
+
+### 2.4 — Navigation
+- [ ] Have the parent navigate using the existing `/planet/:id` route when the child emits a selected ID.
+- [ ] Verify all eight destinations, direct profile entry, back navigation and missing-ID behavior. Preserve the reusable profile and paramMap/switchMap implementation.
+
+Acceptance: every selectable planet opens its matching backend-supplied profile and the visitor can return to the overview.
+
+### 2.5 — Styling and verification
+- [ ] Match the submitted homepage layout with header, title, introduction, centered map and clean styles. Adjust component size and screen coverage, visual spacing and target sizes. The student explicitly deferred these refinements at milestone 2.1 acceptance.
+- [ ] Run relevant Angular tests, adding rendering/interaction/navigation coverage as appropriate, and both production builds. Summary fixtures must reflect the revised contract.
+- [ ] Perform manual live API/proxy and browser acceptance checks, or record any checks not performed. Confirm loading, empty, network/error and unknown-ID behavior remains usable.
+- [ ] Update PROGRESS.md with actual results, limitations and next steps.
+
+Sprint acceptance: the Sun, eight ordered orbital paths and eight Express-supplied planets are visible, labeled not to scale, and selectable by pointer and keyboard with visible focus, transient tooltips and correct profile navigation. Existing request/error behavior is preserved; relevant checks pass or limitations are recorded.
+
+Desktop layout and basic SVG scaling are in scope. A dedicated vertical mobile visualization is deferred. Consider animation only with approval after core acceptance. Imagery, hotspots, external providers, deployment and final header destinations remain later work.
 
 ## Sprint 3 — Planet profiles
 Implement reusable profile layout, planet imagery, selectable hotspots, dynamic media/text panel, and previous/next navigation. Acceptance: a sample profile supports switching topics without page reload or scrolling away from the planet.

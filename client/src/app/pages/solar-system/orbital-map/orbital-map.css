@@ -1,0 +1,8 @@
+svg {
+    display: block;
+    width: 100%;
+    max-width: 40rem;
+    height: auto;
+    margin-inline: auto;
+    background: #0b1020;
+}

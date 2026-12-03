@@ -7,12 +7,12 @@
 - Start with local sample data, then integrate public astronomical sources.
 - Standalone Angular components, Angular Router, and HttpClient through PlanetService for API access. The shared shell, overview and reusable profile routes are implemented.
 - Tailwind CSS plus custom CSS; TypeScript for ExpressJS; separate `client/` and `server/` package manifests and lockfiles.
+- Native SVG/CSS for the top-down orbital overview, with a centered Sun, eight circular orbital paths and eight planet markers. Distances and sizes are stylized and explicitly labeled not to scale. No visualization or state-management dependencies are needed.
 - Start with the installed Angular CLI 21.2.29, Node.js 22.14.0, and npm 11.21.2 (verified November 30, 2026). Angular 21 supports Node.js 22.14.0 per the [official compatibility table](https://angular.dev/reference/versions).
 
 Initial installed versions: Angular framework 21.2.26, project-local Angular CLI 21.2.31, Tailwind CSS 4.3.5, Express 5.3.0, and server TypeScript 5.9.3. The local CLI patch was resolved from the generated package range; the global generator remains 21.2.29. Tailwind uses its PostCSS plugin, following the [official Angular setup](https://tailwindcss.com/docs/installation/framework-guides/angular). The server uses `tsx watch` for development and `tsc` followed by Node.js for compiled execution.
 
-## Proposed (validate during implementation)
-SVG/CSS is a candidate for the orbital visualization. No 3D library needed initially. The initial API contract and frontend/backend connection are implemented; external providers and richer content remain later work.
+Sprint 2 decisions were established in [the kickoff](Sprint-2-kickoff.md). Approved design choices below describe the implementation target; current implementation status is recorded separately.
 
 ## Repository layout
 ```text
@@ -26,7 +26,8 @@ This layout is now initialized with separate package manifests. Deployment remai
 
 ## Frontend implementation and planned extensions
 - Application shell: shared header and router outlet (implemented).
-- Solar system page: backend-supplied planet links (implemented); orbital diagram, markers and hover/focus information are Sprint 2 work.
+- Solar system page: backend-supplied planet links (implemented); owns API loading/success/empty/error handling and, when the map is connected, profile navigation.
+- Orbital-map child: `client/src/app/pages/solar-system/orbital-map/`. Milestone 2.1 is complete: the student mounted the child above the page's request-state block and implemented the static Sun, eight orbital paths and eight markers. Typed frontend configuration keyed by planet ID supplies display settings; Object.entries/array map calculates positions and two `@for` loops render the paths and markers through SVG attribute bindings. API inputs, interaction and selection outputs remain later Sprint 2 milestones. Basic scaling is implemented; component sizing and closer wireframe styling remain milestone 2.5.
 - Planet profile page: reads route IDs through paramMap/switchMap and displays the name/description (implemented); selected-hotspot state is later work.
 - Planet viewer and information panel: images, hotspots and topic switching are planned for Sprint 3.
 - PlanetService: centralizes typed HTTP requests (implemented); components own loading/success/error view states and templates render them through AsyncPipe.
@@ -35,7 +36,17 @@ Development requests use relative /api URLs. Angular's development server forwar
 
 Page tests use provideHttpClientTesting/HttpTestingController for controlled responses and provideRouter with the real route definitions. Profile tests use RouterTestingHarness to verify route parameters, reuse, errors and recovery without a live backend. client/tsconfig.app.json explicitly sets rootDir to ./src.
 
-These are conceptual responsibilities, not mandatory component/file names. Avoid premature component splitting.
+Keep the existing pages/services/models layout and avoid additional component splitting until needed.
+
+### Orbital-map responsibilities (confirmed Sprint 2 design)
+
+- The page passes planet data to the child through an Angular input. The child emits a selected planet ID through an output; the page uses Angular Router to open `/planet/:id`. The child owns SVG rendering and local hover/focus state, without making HTTP requests or owning route navigation.
+- Use one fixed SVG viewBox; `0 0 1000 1000` is the starting coordinate system, with the Sun at `(500, 500)`. Basic CSS scaling supports different viewport widths. Development starts with static positions.
+- Keep frontend display configuration keyed by planet ID: orbital radius, visual radius, initial angle and color. Calculate marker coordinates with cosine and sine, converting degrees to radians when needed. These are display choices, not scientific distances, sizes or current astronomical positions.
+- Milestone 2.1 uses temporary typed development records to learn and verify rendering. Milestone 2.2 removes those records and connects the API data, retaining only display configuration on the frontend.
+- Show transient name/description tooltips on hover and keyboard focus. Provide named, keyboard-operable planet controls with visible focus. Tooltips must not obstruct activation or clip at the diagram edges. The Sun is visual only; there is no persistent selection panel.
+- Preserve the existing RxJS/AsyncPipe request states and profile paramMap/switchMap behavior. Use Angular inputs/outputs, `@for`/`@if`, and local signals/computed where useful, without a wholesale state refactor.
+- Start with the desktop layout from the submitted wireframe. A dedicated vertical mobile visualization is deferred. Animation is optional only after core acceptance and student approval.
 
 ## Implemented browser routes
 | Browser route | Purpose |
@@ -45,9 +56,9 @@ These are conceptual responsibilities, not mandatory component/file names. Avoid
 
 Angular owns browser navigation; Express owns API routes. Both browser routes are implemented in app.routes.ts. Whether the deployed frontend is served by Express or separately is undecided.
 
-## Initial API contract (confirmed)
+## Sprint 1 API contract (implemented baseline)
 
-This Sprint 1 contract is implemented using local Earth/Mars records. The student implemented the API and Angular connection/views with guided review. External data integration is deferred to Sprint 4.
+This contract describes the verified Sprint 1 closeout using local Earth/Mars records. The student implemented the API and Angular connection/views with guided review. The current working tree includes the Sprint 2 backend extension described below; coordinated frontend updates and live verification are pending. External data integration is deferred to Sprint 4.
 
 | Method/path | Purpose |
 | --- | --- |
@@ -94,11 +105,20 @@ Descriptions are sample content and can be edited without changing the contract.
 }
 ```
 
-An empty collection returns HTTP 200 with `[]`. No write endpoints or database are needed for this step. Keep one local array of detail records and derive summaries from it to avoid duplicated data. These API paths are distinct from Angular's future `/planet/:id` browser route.
+An empty collection returns HTTP 200 with `[]`. No write endpoints or database are needed for this step. Keep one local array of detail records and derive summaries from it to avoid duplicated data. These API paths are distinct from Angular's implemented `/planet/:id` browser route.
+
+## Sprint 2 API extension (approved; integration pending)
+
+- Expand the local dataset to Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune, with orbitalOrder values 1 through 8. The list remains sorted by ascending orbitalOrder.
+- Require the existing `description` field in list summaries as well as details. A Sprint 2 summary contains `id`, `name`, `orbitalOrder` and `description`; do not introduce a separate `summary` field. Descriptions support tooltips without per-hover HTTP requests.
+- Add required `description: string` to the frontend PlanetSummary contract and coordinate summary test fixtures. PlanetDetail continues to include description through its summary contract; the detail response shape does not change.
+- Preserve direct JSON responses, HTTP 200 with `[]` for an empty list, exact case-sensitive ID lookup, and the existing HTTP 404 error shape. The detail endpoint and browser routes remain unchanged.
+- As inspected December 3, the student's server source contains all eight records in order and includes description in the list response. The route currently preserves the array's existing order. Frontend summary types/fixtures still use the Sprint 1 shape; live endpoint and API/proxy verification remain pending. This is partial implementation, not milestone 2.2 acceptance.
+- These backend additions are uncommitted milestone 2.2 work and are excluded from the milestone 2.1 static-map checkpoint. That checkpoint retains the verified Sprint 1 backend contract.
 
 ## Future contract extensions (not implemented)
 
-Display colors, image references, points of interest, media and source links are deferred. A point of interest may later include id, title, description, normalized image-relative hotspot coordinates, and optional media/source links. A separate points-of-interest endpoint can be added if needed. Prefer additive extensions; renaming existing fields or changing their types requires coordinated server/client updates.
+Image references, points of interest, media and source links are deferred. Orbital display colors and coordinates belong to the confirmed frontend rendering configuration, rather than a new API extension. A point of interest may later include id, title, description, normalized image-relative hotspot coordinates, and optional media/source links. A separate points-of-interest endpoint can be added if needed. Prefer additive extensions; renaming existing fields or changing their types requires coordinated server/client updates.
 
 Use consistent units for any scientific measurements and keep display coordinates separate from scientific orbital or geographic data. Hotspot placement should not imply precise geography unless verified.
 
@@ -106,4 +126,4 @@ Use consistent units for any scientific measurements and keep display coordinate
 NASA Image and Video Library and Solar System OpenData are candidates; NASA APOD and other services are optional. Verify availability, authentication, usage terms, attribution and response schemas before integrating. Curated local topic descriptions and hotspot coordinates may supplement external data. Keep secrets server-side; handle missing data and upstream failures.
 
 ## Open decisions
-Future data-schema extensions, external providers, deployment/production connectivity, default topic-panel state and final header destinations. Development connectivity is resolved through Angular's proxy. Use keyboard-accessible controls and a usable mobile layout; further implementation details remain open. These status updates introduce no new architecture or sprint scope.
+Profile/media schema extensions, external providers, deployment/production connectivity, default profile topic-panel state and final header destinations remain open. Development connectivity uses Angular's proxy. SVG, the orbital-map component boundary, frontend display configuration and the list-description extension are confirmed. Sprint 2 includes basic SVG scaling and keyboard accessibility; a dedicated vertical mobile visualization remains deferred.
