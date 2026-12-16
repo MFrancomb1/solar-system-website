@@ -53,6 +53,10 @@ describe('PoiPanel', () => {
     const img = fixture.nativeElement.querySelector('img') as HTMLImageElement;
     expect(img.getAttribute('src')).toBe(media.url);
     expect(img.alt).toBe(media.alt);
+    const heading = fixture.nativeElement.querySelector('header') as HTMLElement;
+    const description = fixture.nativeElement.querySelector('[aria-live="polite"]') as HTMLElement;
+    expect(heading.compareDocumentPosition(img) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(img.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(fixture.nativeElement.querySelector('figcaption')?.textContent).toContain(media.credit);
     expect(fixture.nativeElement.querySelector('figcaption a')?.getAttribute('href')).toBe(media.sourceUrl);
     expect(fixture.nativeElement.textContent).toContain(poi.description);

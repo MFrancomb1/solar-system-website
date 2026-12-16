@@ -118,7 +118,7 @@ describe('SolarSystem map navigation', () => {
 
   afterEach(() => http.verify());
 
-  it.each(allPlanetDetails)('opens $name from its marker and returns to the overview', async planet => {
+  it.each(allPlanetDetails)('opens $name from its marker and supports routing back to the overview', async planet => {
     const marker = harness.routeNativeElement?.querySelector(
       '[aria-label="View ' + planet.name + ' profile"]',
     ) as SVGCircleElement;
@@ -134,9 +134,8 @@ describe('SolarSystem map navigation', () => {
     expect(harness.routeNativeElement?.querySelector('h2')?.textContent).toBe(planet.name);
     expect(harness.routeNativeElement?.textContent).toContain(planet.description);
 
-    const returnLink = harness.routeNativeElement?.querySelector('a') as HTMLAnchorElement;
-    expect(returnLink.getAttribute('href')).toBe('/');
-    returnLink.click();
+    // The shared title link is tested with the real App shell in app.spec.ts.
+    await TestBed.inject(Router).navigateByUrl('/');
     await harness.fixture.whenStable();
 
     expect(TestBed.inject(Router).url).toBe('/');

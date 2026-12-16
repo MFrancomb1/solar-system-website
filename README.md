@@ -10,7 +10,11 @@ Sprint 1 completed December 1, 2026, with backend-supplied planet links, one reu
 
 Sprint 2 is complete as of December 16, 2026, including milestone 2.5. The styled overview includes its title/introduction, eight Express-supplied planets, keyboard/pointer controls, transient tooltips, profile navigation and a row of text links. At final verification, all 29 Angular tests and both production builds passed; live checks verified all eight summaries/details and exact-ID errors through Express and Angular's proxy. The student accepted the link styling, map sizing and tooltips; browser/visual acceptance is student-reported. Current styling is a development baseline, with final refinements reserved for Sprint 5. Checkpoints: `9d98c0c` (2.1), `5d09dfc` (2.2) and `980ef6c` (Sprint 2 closeout). During Sprint 3 reconciliation, local main, cached origin/main and GitHub's current main all resolved to `980ef6c`.
 
-Sprint 3 is complete and closed as of December 16, 2026, following [the kickoff](docs/Sprint-3-kickoff.md). One reusable profile displays an attributed Earth image, three keyboard-operable SVG hotspots, a dismissible topic panel with selected-marker state and optional media/failure handling, and backend-derived previous/next links without wraparound. Other planets retain text/navigation and a missing-image fallback. The preceding verification passed all 47 Angular tests across six files, four server data tests, both production builds and live API/proxy/image checks; browser acceptance is student-reported. The student waived formatting checks for final closeout; tests/builds were not repeated for the documentation handoff. Final visuals and the retained larger Earth JPEGs remain Sprint 5 decisions. Sprint 3 changes remain uncommitted; no commit or push is authorized. Use [the Sprint 4 handoff](docs/Sprint-4-handoff.md) for guided content/external API planning.
+Sprint 3 is complete and closed as of December 16, 2026, following [the kickoff](docs/Sprint-3-kickoff.md). One reusable profile displays an attributed Earth image, three keyboard-operable SVG hotspots, a dismissible topic panel with selected-marker state and optional media/failure handling, and backend-derived previous/next links without wraparound. Other planets retain text/navigation and a missing-image fallback. The preceding verification passed all 47 Angular tests across six files, four server data tests, both production builds and live API/proxy/image checks; browser acceptance is student-reported. The student waived formatting checks for final closeout; tests/builds were not repeated for the documentation handoff. Final visuals and the retained larger Earth JPEGs remain Sprint 5 decisions. Sprint 4 reconciliation verified local main, cached origin/main and GitHub's current main at `89ccc0f` (`Complete Sprint 3 interactive planet profiles`); older uncommitted-status notes describe the earlier handoff. No new commit, tag or push is authorized.
+
+Sprint 4 is complete and closed December 16, 2026: eight attributed primary images, 24 sourced topics, reusable SVG geometry and live NASA Mars media enrichment. The student accepted the final viewport profile layout, bounded media-first panel, bottom neighbor navigation and shared title home link. Final verification passed 52 Angular tests, 10 server tests, both production builds and live direct/proxied API/error/asset checks. The final title focus selector is corrected; tests/builds were explicitly not rerun after that one-line correction. See [PROGRESS.md](docs/PROGRESS.md) for evidence and limits.
+
+Use [the Sprint 5 planning handoff](docs/Sprint-5-handoff.md) for the next ChatGPT conversation. Sprint 5 implementation is not yet approved. The student will commit/push Sprint 4 after this documentation handoff; Codex has not done so. Verify current Git evidence in the next session.
 
 ## Documentation
 - [Project requirements](docs/PROJECT.md)
@@ -21,6 +25,8 @@ Sprint 3 is complete and closed as of December 16, 2026, following [the kickoff]
 - [Sprint 3 approved kickoff](docs/Sprint-3-kickoff.md)
 - [Sprint 3 planning handoff](docs/Sprint-3-handoff.md)
 - [Sprint 4 planning handoff](docs/Sprint-4-handoff.md)
+- [Sprint 4 approved kickoff](docs/Sprint-4-kickoff.md)
+- [Sprint 5 planning handoff](docs/Sprint-5-handoff.md)
 - [Coding agent instructions](AGENTS.md)
 
 ## Local development

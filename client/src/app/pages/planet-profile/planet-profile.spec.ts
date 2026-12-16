@@ -30,7 +30,9 @@ const mars: PlanetDetail = {
 
 const interactiveEarth: PlanetDetail = {
   ...earth,
-  image: { url: '/images/planets/earth-test.jpg', alt: 'Test Earth' },
+  image: {
+    url: '/images/planets/earth-test.jpg', alt: 'Test Earth', width: 1024, height: 991,
+  },
   pointsOfInterest: [
     { id: 'atmosphere', title: 'Atmosphere', description: 'Test atmosphere content.', position: { x: 78, y: 26 } },
     { id: 'oceans', title: 'Oceans', description: 'Test oceans content.', position: { x: 25, y: 65 } },
@@ -65,7 +67,7 @@ describe('PlanetProfile', () => {
     return element as SVGGElement;
   }
 
-  it('loads a directly entered profile URL and displays its description and return link', async () => {
+  it('loads a directly entered profile URL and displays its description', async () => {
     await harness.navigateByUrl('/planet/earth', PlanetProfile);
     const request = http.expectOne({ method: 'GET', url: '/api/planets/earth' });
     expect(harness.routeNativeElement?.textContent).toContain('Loading planet');
@@ -76,7 +78,6 @@ describe('PlanetProfile', () => {
     expect(harness.routeNativeElement?.querySelector('h2')?.textContent).toBe('Earth');
     expect(harness.routeNativeElement?.textContent).toContain(earth.description);
     expect(harness.routeNativeElement?.textContent).not.toContain('Loading planet');
-    expect(harness.routeNativeElement?.querySelector('a')?.getAttribute('href')).toBe('/');
   });
 
   it('loads a new planet when the route ID changes on the same component', async () => {
@@ -104,7 +105,6 @@ describe('PlanetProfile', () => {
 
     expect(harness.routeNativeElement?.querySelector('[role="alert"]')?.textContent)
       .toBe('Planet not found.');
-    expect(harness.routeNativeElement?.querySelector('a')?.getAttribute('href')).toBe('/');
 
     expect(await harness.navigateByUrl('/planet/mars', PlanetProfile)).toBe(component);
     http.expectOne('/api/planets/mars').flush(mars);
@@ -114,7 +114,7 @@ describe('PlanetProfile', () => {
     expect(harness.routeNativeElement?.querySelector('[role="alert"]')).toBeNull();
   });
 
-  it('shows a generic error for server failures and keeps the return link', async () => {
+  it('shows a generic error for server failures', async () => {
     await harness.navigateByUrl('/planet/earth', PlanetProfile);
     http.expectOne('/api/planets/earth').flush('Unavailable', {
       status: 503, statusText: 'Service Unavailable',
@@ -124,7 +124,6 @@ describe('PlanetProfile', () => {
     expect(harness.routeNativeElement?.querySelector('[role="alert"]')?.textContent)
       .toContain('Unable to load planet.');
     expect(harness.routeNativeElement?.textContent).not.toContain('Loading planet');
-    expect(harness.routeNativeElement?.querySelector('a')?.getAttribute('href')).toBe('/');
   });
 
   it('shows a generic error for connection failures', async () => {
@@ -255,7 +254,6 @@ describe('PlanetProfile', () => {
       .toBe(boundary.previous ? '/planet/' + boundary.previous.id : null);
     expect(root.querySelector('a[rel="next"]')?.getAttribute('href') ?? null)
       .toBe(boundary.next ? '/planet/' + boundary.next.id : null);
-    expect(root.querySelector('a')?.getAttribute('href')).toBe('/');
     expect(root.textContent).toContain('Planet image unavailable.');
   });
 });

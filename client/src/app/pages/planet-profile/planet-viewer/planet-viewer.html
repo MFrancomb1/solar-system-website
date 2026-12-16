@@ -1,7 +1,9 @@
-@if (availableImage(); as planetImage) {
+@if (geometry(); as viewerGeometry) {
+    @let planetImage = viewerGeometry.image;
+
     <figure>
         <svg
-            viewBox="0 0 1024 991"
+            [attr.viewBox]="viewerGeometry.viewBox"
             role="group"
             [attr.aria-label]="planetImage.alt"
         >
@@ -9,11 +11,12 @@
                 [attr.href]="planetImage.url"
                 x="0"
                 y="0"
-                width="1024"
-                height="991"
+                [attr.width]="viewerGeometry.width"
+                [attr.height]="viewerGeometry.height"
                 preserveAspectRatio="xMidYMid meet"
                 (error)="failedImageUrl.set(planetImage.url)"
             />
+
             @for (poi of renderedPois(); track poi.id) {
                 <g
                     class="poi-control"

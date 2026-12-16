@@ -1,18 +1,23 @@
 :host {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 1rem;
 }
 
 .profile-layout {
     display: grid;
+    flex: 1;
+    min-height: 0;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas:
         "intro viewer"
         "panel viewer";
     column-gap: clamp(1.5rem, 4vw, 4rem);
     row-gap: 1.5rem;
     align-items: start;
-    margin-top: 1.5rem;
 }
 
 .profile-intro {
@@ -34,19 +39,31 @@
 }
 
 .profile-viewer {
-    width: 100%;
-    max-width: 40rem;
-    margin-inline: auto;
     grid-area: viewer;
+    align-self: stretch;
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
 }
 
 .profile-panel {
     grid-area: panel;
+    align-self: stretch;
+    height: 100%;
     min-width: 0;
+    min-height: 0;
 }
 
 @media (max-width: 48rem) {
+    :host {
+        flex: 1 0 auto;
+        min-height: 100%;
+        --poi-panel-max-height: 65svh;
+    }
+
     .profile-layout {
+        flex: none;
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: auto auto auto;
         grid-template-areas:
@@ -54,13 +71,18 @@
             "viewer"
             "panel";
     }
+
+    .profile-panel {
+        height: auto;
+    }
 }
 
 .planet-navigation {
     display: flex;
+    flex-shrink: 0;
     flex-wrap: wrap;
     gap: 1rem;
-    margin-top: 2rem;
+    margin-top: auto;
 }
 
 .planet-navigation a {

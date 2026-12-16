@@ -1,5 +1,5 @@
 import { Component, ElementRef, computed, input, output, signal, viewChildren } from '@angular/core';
-import { ImageReference, PointOfInterest } from '../../../../models/planet';
+import { PlanetImageReference, PointOfInterest } from '../../../../models/planet';
 
 @Component({
   selector: 'app-planet-viewer',
@@ -8,7 +8,7 @@ import { ImageReference, PointOfInterest } from '../../../../models/planet';
   styleUrl: './planet-viewer.css',
 })
 export class PlanetViewer {
-  readonly image = input.required<ImageReference | null>();
+  readonly image = input.required<PlanetImageReference | null>();
   readonly pointsOfInterest = input.required<PointOfInterest[]>();
   readonly selectedPoiId = input<string | null>(null);
   readonly poiSelected = output<string>();
@@ -25,6 +25,34 @@ export class PlanetViewer {
     return image;
   });
 
+  readonly geometry = computed(() => {
+    const image = this.availableImage();
+
+    if (
+      image === null
+      || !Number.isFinite(image.width)
+      || !Number.isFinite(image.height)
+      || image.width <= 0
+      || image.height <= 0
+    ) {
+      return null;
+    }
+
+    const width = 1024;
+    const height = width * (image.height / image.width);
+
+    if (!Number.isFinite(height) || height <= 0) {
+      return null;
+    }
+
+    return {
+      image,
+      width,
+      height,
+      viewBox: `0 0 ${width} ${height}`
+    };
+  });
+
   private readonly poiControls =
     viewChildren<SVGElement, ElementRef<SVGElement>>('poiControl', {
       read: ElementRef
@@ -38,8 +66,14 @@ export class PlanetViewer {
       ?.nativeElement.focus();
   }
 
-  readonly renderedPois = computed(() =>
-    this.pointsOfInterest()
+  readonly renderedPois = computed(() => {
+    const geometry = this.geometry();
+
+    if (geometry === null) {
+      return [];
+    }
+
+    return this.pointsOfInterest()
       .filter(poi => {
         const position = poi.position;
 
@@ -49,12 +83,12 @@ export class PlanetViewer {
           && position.x >= 0
           && position.y >= 0
           && position.x <= 100
-          && position.y <= 100
+          && position.y <= 100;
       })
       .map(poi => ({
         ...poi,
-        x: poi.position.x / 100 * 1024,
-        y: poi.position.y / 100 * 991
-      }))
-  );
+        x: poi.position.x / 100 * geometry.width,
+        y: poi.position.y / 100 * geometry.height
+      }));
+  });
 }

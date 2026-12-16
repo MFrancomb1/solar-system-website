@@ -125,14 +125,65 @@ Sprint 3 closed December 16. The preceding verification passed all 47 Angular te
 
 Sprint acceptance: one reusable profile supports a fully interactive Earth with attributed imagery and three accessible SVG POIs; the panel starts absent, switches in place and can close; route changes reset selection. All eight profiles remain usable, summary/overview behavior is preserved, detail includes image/POIs/navigation and neighbors follow orbital order without wraparound. Tests/builds and live/manual results pass or limitations are recorded.
 
-Milestones 3.1–3.5 are complete. Sprint 3 remains uncommitted; no commit, tag or push is authorized. Per the student's revised cadence in AGENTS.md, reserve automated tests/builds for sprint closeout, troubleshooting or explicit requests; use source review and student browser feedback between routine exercises. No new dependencies, external integration, generalized video architecture or optional animation/layout polish were added. Populate all profiles and integrate public APIs in Sprint 4; final visual refinements remain Sprint 5.
+Milestones 3.1–3.5 are complete. Sprint 4 reconciliation verified local main, cached origin/main and GitHub main at `89ccc0f` (`Complete Sprint 3 interactive planet profiles`); earlier uncommitted-status entries predate that checkpoint. No new commit, tag or push is authorized. Per the student's revised cadence in AGENTS.md, reserve automated tests/builds for sprint closeout, troubleshooting or explicit requests; use source review and student browser feedback between routine exercises. No new dependencies, external integration, generalized video architecture or optional animation/layout polish were added in Sprint 3. Final visual refinements remain Sprint 5.
 
 ## Sprint 4 — Content and external API integration
-Populate all eight profiles and their points of interest. Verify and integrate appropriate external sources, normalize responses, attribute media, and handle upstream errors. Acceptance: all profiles show meaningful API-supplied content; missing content is handled gracefully.
 
-Start planning with [the Sprint 4 handoff](Sprint-4-handoff.md). Provider choice, content depth, image geometry, caching/failure policy and implementation milestones remain open for discussion; no Sprint 4 kickoff or implementation plan is approved yet.
+Goal: complete eight profiles with attributed stable local primary images and three sourced educational POIs each (24 total), plus at least one NASA Image and Video Library asset retrieved by Express at runtime. Decisions and topic candidates are approved in [the Sprint 4 kickoff](Sprint-4-kickoff.md), superseding the open questions in [the historical planning handoff](Sprint-4-handoff.md). Preserve the overview, frontend request/selection behavior, summary contract and nonwrapping navigation. Review each manageable student-applied exercise before continuing.
+
+### 4.1 — Generalize PlanetViewer geometry (source reviewed; browser checks pending)
+
+- [x] Add matching primary-image dimension types to client/server, Earth's actual 1024 × 991 metadata and the viewer input; coordinate existing fixtures. Student-applied changes source-reviewed December 16; no application edit performed by Codex. No tests/builds rerun.
+- [x] Replace hardcoded viewBox/image/marker dimensions with one shared derived rectangle (width 1024, height from image aspect ratio). Student-applied geometry and bindings source-reviewed December 16; existing interaction handlers/filtering retained. Browser behavior remains to be confirmed.
+- [x] Handle missing/invalid geometry safely; source reviewed and controlled preview provided. Student accepted moving on; temporary preview/asset removal verified. Detailed browser subchecks were not individually reported; automated tests/builds remain deferred to sprint closeout.
+
+Completed December 16 at the student's explicit request to finish 4.1 and begin 4.2. Metadata, shared validated geometry, SVG bindings and marker mapping are source-reviewed. Controlled 800 ? 400 preview was reported to appear working after its serving issue resolved; HTTP 200 and exact SVG bytes were verified. Cleanup is verified. Browser acceptance is student-reported with individual alignment/resize/invalid-width/focus results not separately recorded. Two geometry regression tests are added but unrun; execute at sprint closeout. Earth asset/content preserved.
+
+### 4.2 — Populate Mars as a second vertical slice (pending)
+
+- [x] Verify a stable local Mars primary image, actual dimensions, source, rights, credit and alt text. Student-applied 1280 ? 1280 JPEG/metadata reviewed with Earth/Mars screenshots; three-topic exercise supplied next. Tests/builds deferred.
+- [x] Add precisely three sourced topics (Olympus Mons, Polar Ice Caps, Rover Exploration) and thematic positions through the existing detail contract. Source and direct/proxied detail responses reviewed.
+- [x] Review Earth/Mars rendering and controls: student screenshots and explicit confirmation cover topic open/switch/close, keyboard focus return and Earth/Mars selection reset. Source/API checks verify data and neighbors; no independent browser measurements.
+
+Acceptance: Earth and Mars each have attributed imagery and three working topics using the same generalized viewer/panel. No planet-specific component or arbitrary image selection.
+
+### 4.3 - First external NASA API demonstration (complete; automated verification deferred)
+
+- [x] Verified PIA24542 live metadata, selected medium image, source/credit and educational-use guidance.
+- [x] Student implemented native fetch, runtime normalization, five-second timeout/no retries and null fallback in nasa-service.ts.
+- [x] Existing async detail handler enriches a request-local Mars POI copy after local ID lookup; summary route remains local and the pure data helper remains synchronous.
+- [x] Direct/proxied live checks return the normalized NASA image; student screenshot/report confirms panel rendering. Source review confirms POI switching remains local; no fresh browser Network trace was supplied.
+
+Closed December 16 at the student's request. Both ports returned ordered four-field summaries, enriched Mars detail/three topics/neighbors and exact Earth/pluto 404 JSON. Five controlled provider tests are prepared in server/test/nasa-service.test.ts but unrun. Fallback/timeout/nonmutation paths are source-reviewed; simulated failure execution and full regression/build checks remain 4.5. No outage was induced on the running application. This documents the remaining verification limit, rather than claiming demonstrated failure recovery. The panel-sizing issue remains a high-priority 4.5 fix.
+
+### 4.4 — Complete the remaining six planet profiles (complete)
+
+- [x] Populate Mercury, Venus, Jupiter, Saturn, Uranus and Neptune with attributed local primary images and exactly three distinct sourced topics. Student-applied batch source/API-reviewed; all eight local file dimensions match metadata.
+- [x] Preserve IDs/order, concise introductions, source provenance and finite in-range thematic positions. All-eight inventory/navigation tests pass.
+- [x] Provide varied image proportions including wide Saturn; implementation/data review complete. Student waived per-planet intermediate reviews; final rendered alignment/target-usability review across all eight remains a 4.5 browser check.
+
+Acceptance: all eight profiles contain their main imagery and 24 total functional topics, reusing the existing layout/viewer/panel and interaction/error behavior.
+
+Completed December 16: student applied the entire [content batch](Sprint-4-content-batch.md). Source/live review confirms all eight attributed images, 24 sourced POIs, valid coordinates and boundary navigation. Forty-nine Angular tests and ten server tests pass; server build passes. Final browser placement/target usability and remaining production-build/panel-sizing checks belong to 4.5. No independent rendered-browser acceptance is inferred from API/unit results.
+
+### 4.5 - Verification and closeout (complete)
+
+- [x] High priority, requested by the student: improve profile/panel sizing so available desktop viewport height is used and topic media does not require unnecessary internal scrolling. Review the current `max-height: min(28rem, 50svh)` cap and full-width panel-image sizing together; preserve the dominant viewer, topic switching/focus and usable narrow-screen overflow. Address before Sprint 4 closeout; general visual polish remains Sprint 5. Do not implement during current integration exercises.
+- [x] Confirmed refinement: enlarge the viewer using available profile height; keep previous/next in a stable bottom row; restore a relative panel maximum with internal scrolling; move optional media before description. Make the shared title link to `/` and remove the profile's redundant return text. Update shell/return-navigation tests after student application; check overview and loading/error recovery as well as narrow-screen layout.
+- [x] Preserve and extend existing geometry, routing/selection/focus/media/error and server data/navigation tests; use controlled provider normalization/failure fixtures without new test dependencies.
+- [x] At closeout run Angular tests/production build and Node server tests/TypeScript build using the commands in the kickoff; include test/nasa-service.test.ts in the server test command.
+- [x] Verify live ordered four-field summaries, eight rich details/neighbors, exact-ID 404s, static assets/dimensions and actual NASA runtime enrichment through direct/proxied requests.
+- [x] Record student browser acceptance for all profiles, resizing/target usability, media/credits, selection/switch/close/focus, route/history/reset and error behavior; document actual limitations and update progress.
+
+Closed December 16 at the student's explicit request. Final verification passed 52 Angular tests, 10 server tests, both production builds and fresh all-eight direct/proxied API/error/NASA/asset checks. Student accepts the final profile layout/browser behavior. The title focus selector is corrected to h1 a:focus-visible and source-verified; the student explicitly waived test/build repetition after that one-line fix. No functional Sprint 4 issue remains identified; independent layout/accessibility measurements and production deployment were not performed. The student will commit/push separately.
+
+Sprint acceptance: eight complete profiles, 24 sourced POIs, reusable geometry, at least one demonstrable runtime NASA media integration and preserved existing API/interactions. Record actual checks; historical Sprint 3 passes are not new evidence. No formatting checks, commit, tag or push without explicit request.
+
+Required scope takes priority over extra remote imagery or simple success caching; these are optional only after the profiles work. A basic bounded timeout and graceful local fallback are recommended for the first integration. Advanced retries/caching infrastructure, numerical-data providers, additional external APIs, new dependencies, database/authentication/write APIs, generalized video, 3D and unrelated refactors are outside this sprint. Keep both larger Earth JPEGs and final visuals for Sprint 5. Milestones 4.1-4.5 are closed. The earlier approximately 45-minute window was session context, not a new deadline. Sprint 5 remains planned; use the handoff to confirm current time and delivery priorities.
 
 ## Sprint 5 — Polish and verification
+Start with [the Sprint 5 planning handoff](Sprint-5-handoff.md). No Sprint 5 kickoff or implementation plan is approved yet.
+
 Refine styling against submitted wireframes, responsive layout, keyboard accessibility, loading/error states, and appropriate animations. Test navigation, data and interaction across all planets. Acceptance: submitted functionality works without unexpected errors; known limitations are documented.
 
 Retain the two larger NASA Earth JPEGs through Sprint 4, per the student's decision. Reassess image resolution, layout and unused-asset removal during Sprint 5.

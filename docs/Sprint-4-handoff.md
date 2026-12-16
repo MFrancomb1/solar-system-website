@@ -2,6 +2,8 @@
 
 Prepared December 16, 2026, after Sprint 3 closeout. This is planning context, not an approved provider selection, new architecture or implementation kickoff.
 
+Current-status note (December 16, 2026): planning is now approved in [Sprint-4-kickoff.md](Sprint-4-kickoff.md), which supersedes the open questions and first planning action below. Sprint 4 reconciliation verified local main, cached origin/main and GitHub main at `89ccc0f` (`Complete Sprint 3 interactive planet profiles`). The uncommitted-status statements below describe the earlier handoff preparation and are preserved as history. Follow the approved kickoff for implementation; begin only 4.1.
+
 ## Request to ChatGPT
 
 Help me plan Sprint 4 of my SEIS 622 Solar System Explorer project. Sprints 1–3 are complete. Review this handoff, the repository documentation and current source before recommending changes. Plan frontend and backend together: populate all eight profiles with meaningful content and points of interest, integrate appropriate external astronomical sources through Express, preserve the existing profile experience and handle unavailable upstream content gracefully.

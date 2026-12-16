@@ -12,6 +12,11 @@ export interface ImageReference {
     sourceUrl?: string;
 }
 
+export interface PlanetImageReference extends ImageReference {
+    width: number;
+    height: number;
+}
+
 export interface HotspotPosition {
     x: number;
     y: number;
@@ -37,7 +42,7 @@ export interface PlanetNavigation {
 }
 
 export interface PlanetDetail extends PlanetSummary {
-    image: ImageReference | null;
+    image: PlanetImageReference | null;
     pointsOfInterest: PointOfInterest[];
     navigation: PlanetNavigation;
 }

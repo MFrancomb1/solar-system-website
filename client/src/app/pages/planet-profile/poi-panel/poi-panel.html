@@ -9,29 +9,28 @@
         >Close</button>
     </header>
 
-    <p aria-live="polite">{{ poi().description }}</p>
-
+    
     @if (poi().image; as poiImage) {
         @if (failedImageUrl() !== poiImage.url) {
             <figure class="poi-media">
                 <img
-                    [src]="poiImage.url"
-                    [alt]="poiImage.alt"
-                    loading="lazy"
-                    (error)="failedImageUrl.set(poiImage.url)"
-            />
-
+                [src]="poiImage.url"
+                [alt]="poiImage.alt"
+                loading="lazy"
+                (error)="failedImageUrl.set(poiImage.url)"
+                />
+                
                 @if (poiImage.credit || poiImage.sourceUrl) {
                     <figcaption>
                         @if (poiImage.credit) {
                             <span>{{ poiImage.credit }}</span>
                         }
-
+                        
                         @if (poiImage.sourceUrl) {
                             <a
-                                [href]="poiImage.sourceUrl"
-                                target="_blank"
-                                rel="noopener noreferrer"
+                            [href]="poiImage.sourceUrl"
+                            target="_blank"
+                            rel="noopener noreferrer"
                             >Image source</a>
                         }
                     </figcaption>
@@ -41,6 +40,8 @@
             <p>Image unavailable.</p>
         }
     }
+
+    <p aria-live="polite">{{ poi().description }}</p>
 
     @if (poi().sourceUrl; as sourceUrl) {
         <a

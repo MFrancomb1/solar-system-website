@@ -1,12 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HotspotPosition, ImageReference, PointOfInterest } from '../../../../models/planet';
+import { HotspotPosition, PlanetImageReference, PointOfInterest } from '../../../../models/planet';
 import { PlanetViewer } from './planet-viewer';
 
-const image: ImageReference = {
+const image: PlanetImageReference = {
   url: '/images/planets/earth-test.jpg',
   alt: 'Earth image supplied by the test.',
   credit: 'Test image credit',
   sourceUrl: 'https://example.org/earth-image',
+  width: 1024,
+  height: 991,
 };
 const pois: PointOfInterest[] = [
   { id: 'oceans', title: 'Oceans', description: 'Ocean content.', position: { x: 25, y: 50 } },
@@ -45,6 +47,53 @@ describe('PlanetViewer', () => {
     expect(marker().getAttribute('tabindex')).toBe('0');
   });
 
+  it('keeps the image rectangle and marker positions aligned as aspect ratio changes', async () => {
+    const svg = fixture.nativeElement.querySelector('svg') as SVGSVGElement;
+    const cases = [
+      { width: 800, height: 400, expectedHeight: 512, expectedY: 256 },
+      { width: 400, height: 800, expectedHeight: 2048, expectedY: 1024 },
+      { width: 2048, height: 1982, expectedHeight: 991, expectedY: 495.5 },
+    ];
+
+    for (const { width, height, expectedHeight, expectedY } of cases) {
+      fixture.componentRef.setInput('image', { ...image, width, height });
+      await fixture.whenStable();
+      expect(fixture.nativeElement.querySelector('svg')).toBe(svg);
+      expect(svg.getAttribute('viewBox')).toBe(`0 0 1024 ${expectedHeight}`);
+      const renderedImage = svg.querySelector('image');
+      expect(renderedImage?.getAttribute('width')).toBe('1024');
+      expect(renderedImage?.getAttribute('height')).toBe(String(expectedHeight));
+      expect(renderedImage?.getAttribute('preserveAspectRatio')).toBe('xMidYMid meet');
+      expect(marker().getAttribute('transform')).toBe(`translate(256 ${expectedY})`);
+    }
+  });
+
+  it('hides controls for invalid geometry and recovers with valid dimensions at the same URL', async () => {
+    const invalidDimensions = [
+      { width: 0 }, { height: 0 }, { width: -1 }, { height: -1 },
+      { width: NaN }, { height: NaN }, { width: Infinity }, { height: Infinity },
+      { width: undefined }, { height: undefined }, { width: '800' }, { height: null },
+      { width: Number.MIN_VALUE, height: 1 },
+      { width: Number.MAX_VALUE, height: Number.MIN_VALUE },
+    ];
+
+    for (const dimensions of invalidDimensions) {
+      // Deliberately simulate malformed HTTP data that bypasses the TypeScript contract.
+      const invalidImage = { ...image, ...dimensions } as unknown as PlanetImageReference;
+      fixture.componentRef.setInput('image', invalidImage);
+      await fixture.whenStable();
+      expect(fixture.nativeElement.textContent).toContain('Planet image unavailable.');
+      expect(fixture.nativeElement.querySelector('svg')).toBeNull();
+      expect(fixture.nativeElement.querySelector('[role="button"]')).toBeNull();
+
+      fixture.componentRef.setInput('image', image);
+      await fixture.whenStable();
+      expect(fixture.nativeElement.querySelector('image')?.getAttribute('href')).toBe(image.url);
+      expect(fixture.nativeElement.querySelectorAll('[role="button"]')).toHaveLength(2);
+      expect(marker().getAttribute('transform')).toBe('translate(256 495.5)');
+    }
+  });
+
   it('omits malformed positions, accepts boundary coordinates and reacts to empty input', async () => {
     const invalidPositions = [
       null, { x: -1, y: 50 }, { x: 101, y: 50 }, { x: 50, y: -1 },
@@ -80,7 +129,9 @@ describe('PlanetViewer', () => {
     expect(fixture.nativeElement.textContent).toContain('Planet image unavailable.');
     expect(fixture.nativeElement.querySelector('svg')).toBeNull();
 
-    fixture.componentRef.setInput('image', { url: '/images/recovered.jpg', alt: 'Recovered Earth' });
+    fixture.componentRef.setInput('image', {
+      url: '/images/recovered.jpg', alt: 'Recovered Earth', width: 1024, height: 991,
+    });
     await fixture.whenStable();
     expect(fixture.nativeElement.querySelector('image')?.getAttribute('href')).toBe('/images/recovered.jpg');
     expect(fixture.nativeElement.querySelector('figcaption')).toBeNull();
