@@ -1,2 +1,10 @@
 /* You can add global styles to this file, and also import other style files */
 @import "tailwindcss";
+
+body {
+    margin: 0;
+    background: #0b1020;
+    color: #e2e8f0;
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
+}

@@ -8,6 +8,7 @@ This repository is an educational solar system website for SEIS 622. Learning An
 - Treat confirmed decisions as requirements and proposed decisions as open to discussion. Do not implement backlog features without approval.
 
 ## Development guidelines
+- Guided editing boundary: provide application code in chat for the student to copy. Directly edit only test scripts and Markdown files unless the student explicitly grants permission to edit other files; this includes component files, templates, stylesheets and application configuration. Read-only inspection and normal build/test verification remain part of the workflow.
 - Use Angular and TypeScript for the frontend and ExpressJS for the backend.
 - Prefer simple, reusable components, typed data contracts, and clean, non-redundant styles.
 - Keep presentation, interaction state, and data retrieval separate. Use a reusable planet profile rather than eight duplicated pages.

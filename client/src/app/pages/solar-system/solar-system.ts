@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Observable, catchError, map, of, startWith } from 'rxjs';
 import { OrbitalMap } from './orbital-map/orbital-map';
 
@@ -20,6 +20,7 @@ type SolarSystemState =
 })
 export class SolarSystem {
   private planetService = inject(PlanetService);
+  private readonly router = inject(Router);
 
   readonly state$: Observable<SolarSystemState> =
     this.planetService.getPlanets().pipe(
@@ -37,4 +38,8 @@ export class SolarSystem {
 
       startWith<SolarSystemState>({ status: 'loading' })
     );
+
+    onPlanetSelected(id: string): void {
+      void this.router.navigate(['/planet', id]);
+    }
 }

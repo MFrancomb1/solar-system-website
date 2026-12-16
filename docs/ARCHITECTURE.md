@@ -25,9 +25,9 @@ README.md
 This layout is now initialized with separate package manifests. Deployment remains open.
 
 ## Frontend implementation and planned extensions
-- Application shell: shared header and router outlet (implemented).
-- Solar system page: backend-supplied planet links (implemented); owns API loading/success/empty/error handling and, when the map is connected, profile navigation.
-- Orbital-map child: `client/src/app/pages/solar-system/orbital-map/`. Milestones 2.1 and 2.2 are complete. The child receives API summaries through a required signal input; computed render records combine those summaries with ID-keyed frontend display configuration and calculated positions. Two `@for` loops render paths and markers through SVG attribute bindings. The parent mounts the map only for successful nonempty results, retaining loading/empty/error messages and profile links. Records without display configuration are skipped. Interaction and selection outputs remain later Sprint 2 milestones. Basic scaling is implemented; component sizing and closer wireframe styling remain milestone 2.5.
+- Application shell: shared header and router outlet, with dark global styling and shell spacing (implemented).
+- Solar system page: centered title/introduction before the API state block and wrapping backend-supplied planet navigation (implemented); owns API loading/success/empty/error handling and profile navigation. The student accepted their link-border styling as a development baseline, with final visual refinements reserved for Sprint 5.
+- Orbital-map child: `client/src/app/pages/solar-system/orbital-map/`. Milestones 2.1–2.5 are complete. The child receives API summaries through a required signal input; computed render records combine summaries with ID-keyed frontend display settings and calculated positions. SVG loops render paths and named, focusable planet controls; click/Enter/Space emit a typed planetSelected ID. Local hover/focus signals and a dismissal flag drive the HTML tooltip, with SVG-relative placement, side flipping, width clamping, a cancellable close delay and Escape dismissal. Pending close timers are canceled on destruction. The parent mounts the map only for successful nonempty results, preserving request states and profile links. Its handler injects Router and navigates to `/planet/:id`; all-eight marker/profile/return integration tests pass, and the student confirmed browser Back, keyboard selection, direct URLs and missing-ID behavior. Records without display configuration are skipped. The map scales within a viewport-aware width cap; the student accepted current sizing and tooltip behavior. Browser layout and target sizes have not been independently measured.
 - Planet profile page: reads route IDs through paramMap/switchMap and displays the name/description (implemented); selected-hotspot state is later work.
 - Planet viewer and information panel: images, hotspots and topic switching are planned for Sprint 3.
 - PlanetService: centralizes typed HTTP requests (implemented); components own loading/success/error view states and templates render them through AsyncPipe.
@@ -36,7 +36,11 @@ Development requests use relative /api URLs. Angular's development server forwar
 
 Page tests use provideHttpClientTesting/HttpTestingController for controlled responses and provideRouter with the real route definitions. Profile tests use RouterTestingHarness to verify route parameters, reuse, errors and recovery without a live backend. client/tsconfig.app.json explicitly sets rootDir to ./src.
 
+Overview routing integration tests use RouterTestingHarness and all-eight typed fixtures to dispatch real marker clicks through the child output and parent handler. They assert the resulting Router URL, detail HTTP request, profile content and return-link navigation back to all eight controls. These are controlled Angular routing/HTTP tests, not live browser history or refresh checks.
+
 Orbital-map tests supply the required input through fixture.componentRef.setInput before first rendering. A focused regression verifies a supplied subset, preservation of API fields, corresponding SVG paths/markers and reactive removal when the input is replaced with an empty list.
+
+Interaction tests dispatch pointer, focus and keyboard events through the DOM to verify tooltip content/ARIA association, Escape dismissal while retaining focus, and click/Enter/Space output IDs. Vitest's fake clock checks delayed close cancellation during pointer travel into the box. Visual placement and clipping rely on the student's browser acceptance rather than unit-test layout measurements.
 
 Keep the existing pages/services/models layout and avoid additional component splitting until needed.
 
@@ -117,6 +121,7 @@ An empty collection returns HTTP 200 with `[]`. No write endpoints or database a
 - Preserve direct JSON responses, HTTP 200 with `[]` for an empty list, exact case-sensitive ID lookup, and the existing HTTP 404 error shape. The detail endpoint and browser routes remain unchanged.
 - Verified December 3: all eight ordered summaries and matching detail records returned through Express on port 3000 and Angular's proxy on port 4200. Unknown/case-mismatched IDs returned the agreed JSON error with HTTP 404. The list route preserves the local array's existing order. The student reports successful API-fed map/list rendering; source review, controlled HTTP tests and the child-input regression cover the preserved request states and input updates.
 - Milestone 2.2 is complete; its implementation and verification are included in the milestone 2.2 checkpoint. The earlier milestone 2.1 checkpoint retains the verified Sprint 1 backend contract.
+- Refreshed at Sprint 2 closeout December 16: both ordered eight-planet lists matched through ports 3000/4200, all 16 detail responses matched their summaries, and six unknown/case-mismatched ID requests returned the agreed 404 JSON. The Angular tests (29) and both production builds passed. Live empty/failure states were not induced; controlled HTTP tests cover those paths.
 
 ## Future contract extensions (not implemented)
 

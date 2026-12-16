@@ -1,7 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { PlanetSummary } from '../../../models/planet';
 import { routes } from '../../app.routes';
 import { SolarSystem } from './solar-system';
@@ -10,6 +11,15 @@ const planets: PlanetSummary[] = [
   { id: 'earth', name: 'Earth', orbitalOrder: 3, description: 'Earth is the third planet from the Sun and the only astronomical object known to harbor life.' },
   { id: 'mars', name: 'Mars', orbitalOrder: 4, description: 'Mars is the fourth planet from the Sun. It is also known as the Red Planet for its orange-red appearance.'},
 ];
+
+const allPlanets: PlanetSummary[] = [
+  'Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune',
+].map((name, index) => ({
+  id: name.toLowerCase(),
+  name,
+  orbitalOrder: index + 1,
+  description: name + ' description from the test backend.',
+}));
 
 describe('SolarSystem', () => {
   let fixture: ComponentFixture<SolarSystem>;
@@ -73,5 +83,50 @@ describe('SolarSystem', () => {
 
     expect(fixture.nativeElement.querySelector('[role="alert"]').textContent)
       .toContain('Unable to load planets.');
+  });
+});
+
+describe('SolarSystem map navigation', () => {
+  let harness: RouterTestingHarness;
+  let http: HttpTestingController;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
+    });
+
+    http = TestBed.inject(HttpTestingController);
+    harness = await RouterTestingHarness.create('/');
+    http.expectOne({ method: 'GET', url: '/api/planets' }).flush(allPlanets);
+    harness.detectChanges();
+  });
+
+  afterEach(() => http.verify());
+
+  it.each(allPlanets)('opens $name from its marker and returns to the overview', async planet => {
+    const marker = harness.routeNativeElement?.querySelector(
+      '[aria-label="View ' + planet.name + ' profile"]',
+    ) as SVGCircleElement;
+    expect(marker).not.toBeNull();
+
+    marker.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await harness.fixture.whenStable();
+
+    expect(TestBed.inject(Router).url).toBe('/planet/' + planet.id);
+    http.expectOne({ method: 'GET', url: '/api/planets/' + planet.id }).flush(planet);
+    harness.detectChanges();
+
+    expect(harness.routeNativeElement?.querySelector('h2')?.textContent).toBe(planet.name);
+    expect(harness.routeNativeElement?.textContent).toContain(planet.description);
+
+    const returnLink = harness.routeNativeElement?.querySelector('a') as HTMLAnchorElement;
+    expect(returnLink.getAttribute('href')).toBe('/');
+    returnLink.click();
+    await harness.fixture.whenStable();
+
+    expect(TestBed.inject(Router).url).toBe('/');
+    http.expectOne({ method: 'GET', url: '/api/planets' }).flush(allPlanets);
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.querySelectorAll('[role="button"]')).toHaveLength(8);
   });
 });

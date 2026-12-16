@@ -1,0 +1,52 @@
+:host {
+    display: block;
+}
+
+.overview-intro {
+    max-width: 48rem;
+    margin: 0 auto 1.5rem;
+    text-align: center;
+}
+
+.overview-intro h2 {
+    margin: 0;
+    color: #f8fafc;
+    font-size: clamp(1.75rem, 3vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.overview-intro p {
+    max-width: 40rem;
+    margin: 0.75rem auto 0;
+    color: #cbd5e1;
+}
+
+.planet-navigation ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 1rem 0 0;
+}
+
+.planet-navigation a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.875rem;
+    border: 0px;
+    border-radius: 9px;
+    color: #e2e8f0;
+    text-decoration: none;
+}
+
+.planet-navigation a:hover {
+    background: #1e293b;
+}
+
+.planet-navigation a:focus-visible {
+    outline: 2px solid #7dd3fc;
+    outline-offset: 3px;
+}

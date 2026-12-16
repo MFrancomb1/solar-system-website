@@ -1,3 +1,11 @@
+<section class="overview-intro" aria-labelledby="overview-title">
+  <h2 id="overview-title">Explore the Solar System</h2>
+  <p>
+    Discover the eight planets that orbit our Sun.
+    Hover over or focus a planet for a quick introduction,
+    then select it to explore its profile.
+  </p>
+</section>
 @if (state$ | async; as state) {
   @switch (state.status) {
     @case ('loading') {
@@ -5,19 +13,21 @@
     }
     @case ('success') {
       @if(state.planets.length>0) {
-        <app-orbital-map [planets] = "state.planets" />
+        <app-orbital-map [planets] = "state.planets" (planetSelected)="onPlanetSelected($event)" />
       }
-      <ul>
-        @for (planet of state.planets; track planet.id) {
-          <li>
-            <a [routerLink]="['/planet', planet.id]">
-              {{ planet.name }}
-            </a>
-          </li>
-        } @empty {
-          <li>No planets available.</li>
-        }
-      </ul>
+      <nav class="planet-navigation" aria-label="Planet profiles">
+        <ul>
+          @for (planet of state.planets; track planet.id) {
+            <li>
+              <a [routerLink]="['/planet', planet.id]">
+                {{ planet.name }}
+              </a>
+            </li>
+          } @empty {
+            <li>No planets available.</li>
+          }
+        </ul>
+      </nav>
     }
     @case ('error') {
       <p role="alert">{{ state.message }}</p>

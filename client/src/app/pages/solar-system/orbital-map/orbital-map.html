@@ -1,7 +1,11 @@
+<div
+  class="orbital-map"
+  (document:keydown.escape)="dismissTooltip()"
+>
 <svg
 viewBox="0 0 1000 1000"
-role="img"
-aria-label="A stylized solar system with the Sun and planetary orbits"
+role="group"
+aria-label="Solar system planets"
 >
 <!-- Draw all orbital paths first -->
 @for (planet of renderedPlanets(); track planet.id) {
@@ -26,12 +30,47 @@ fill="#fbbf24"
 <!-- Draw all markers over the paths -->
 @for (planet of renderedPlanets(); track planet.id) {
     <circle
-    [attr.cx]="planet.x"
-    [attr.cy]="planet.y"
-    [attr.r]="planet.visualRadius"
-    [attr.fill]="planet.color"
+        class="planet-control"
+        role="button"
+        tabindex="0"
+        [attr.aria-label]="'View ' + planet.name + ' profile'"
+        [attr.aria-describedby]="activePlanet()?.id === planet.id ? 'planet-tooltip-' + planet.id : null"
+        [attr.cx]="planet.x"
+        [attr.cy]="planet.y"
+        [attr.r]="planet.visualRadius"
+        [attr.fill]="planet.color"
+        (click)="planetSelected.emit(planet.id)"
+        (keydown.enter)="planetSelected.emit(planet.id)"
+        (keydown.space)="$event.preventDefault()"
+        (keyup.space)="planetSelected.emit(planet.id)"
+        (pointerenter)="hoverPlanet(planet.id)"
+        (pointerleave)="scheduleTooltipClose()"
+        (focus)="focusPlanet(planet.id)"
+        (blur)="focusedPlanetId.set(null)"
     />
 }
 </svg>
+
+@if (activePlanet(); as planet) {
+    <div
+        class="planet-tooltip"
+        role="tooltip"
+        [id]="'planet-tooltip-' + planet.id"
+        [class.tooltip-left]="planet.x >= centerX"
+        [style.--planet-x]="planet.x / 10 + '%'"
+        [style.top]="planet.y < centerY
+            ? 'calc(' + (planet.y + planet.visualRadius) / 10 + '% + 0.75rem)'
+            : null"
+        [style.bottom]="planet.y >= centerY
+            ? 'calc(' + (1000 - planet.y + planet.visualRadius) / 10 + '% + 0.75rem)'
+            : null"
+        (pointerenter)="hoverPlanet(planet.id)"
+        (pointerleave)="scheduleTooltipClose()"
+    >
+        <strong>{{ planet.name }}</strong>
+        <p>{{ planet.description }}</p>
+    </div>
+}
+</div>
 
 <p>Sizes and distances are not to scale.</p>

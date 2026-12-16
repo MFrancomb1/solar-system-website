@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { PlanetSummary } from '../../../../models/planet';
 
 interface PlanetDisplayConfig {
@@ -19,6 +19,12 @@ export class OrbitalMap {
   readonly centerY = 500;
 
   readonly planets = input.required<PlanetSummary[]>();
+  readonly planetSelected = output<string>();
+  readonly hoveredPlanetId = signal<string | null>(null);
+  readonly focusedPlanetId = signal<string | null>(null);
+
+  readonly tooltipDismissed = signal(false);
+  private closeTimer: ReturnType<typeof setTimeout> | undefined;
 
   readonly planetConfigs: Record<string, PlanetDisplayConfig> = {
     mercury: {
@@ -91,5 +97,56 @@ export class OrbitalMap {
       }];
     })
   );
+
+  readonly activePlanet = computed(() => {
+    if (this.tooltipDismissed()) {
+      return null;
+    }
+
+    const id = this.hoveredPlanetId() ?? this.focusedPlanetId();
+
+    return this.renderedPlanets().find(
+      planet => planet.id === id
+    ) ?? null;
+  });
+
+  hoverPlanet(id: string): void {
+    this.cancelTooltipClose();
+    this.hoveredPlanetId.set(id);
+    this.tooltipDismissed.set(false);
+  }
+
+  focusPlanet(id: string): void {
+    this.cancelTooltipClose();
+    this.hoveredPlanetId.set(null);
+    this.focusedPlanetId.set(id);
+    this.tooltipDismissed.set(false);
+  }
+
+  scheduleTooltipClose(): void {
+    this.cancelTooltipClose();
+
+    this.closeTimer = setTimeout(() => {
+      this.hoveredPlanetId.set(null);
+      this.closeTimer = undefined;
+    }, 250);
+  }
+
+  dismissTooltip(): void {
+    this.cancelTooltipClose();
+    this.hoveredPlanetId.set(null);
+    this.tooltipDismissed.set(true);
+  }
+
+  private cancelTooltipClose(): void {
+    if (this.closeTimer !== undefined) {
+      clearTimeout(this.closeTimer);
+      this.closeTimer = undefined;
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.cancelTooltipClose();
+  }
 
 }

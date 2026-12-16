@@ -41,24 +41,30 @@ Acceptance: all eight markers use Express-supplied planet data, including descri
 
 Completed December 3, 2026. The student implemented the required signal input, computed rendering, revised contract/fixtures and success-state mounting. All 15 Angular tests passed at closeout, including a regression test for input-driven subset rendering, API content preservation and input replacement. Both builds and live direct/proxied API checks passed during the preceding integration review; application runtime code was unchanged for this test/documentation closeout. All eight ordered summaries and detail records matched through both ports, and exact-ID 404 responses were verified. The student reported the SVG and eight links rendering with both apps running. Empty-list behavior is supported by source review and controlled HTTP tests; no live server dataset mutation or independent interactive browser check was performed. Milestone 2.3 is next.
 
-### 2.3 — Interactivity
-- [ ] Show transient name/description tooltips on pointer hover and keyboard focus, with suitable pointer and focus styling.
-- [ ] Provide accessible named controls, keyboard activation and an output emitting the selected planet ID. Keep interaction state local to the child; the Sun is visual only.
-- [ ] Prevent tooltip clipping and obstruction of planet activation. Do not add a persistent selection panel.
+### 2.3 — Interactivity (complete)
+- [x] Show transient name/description tooltips on pointer hover and keyboard focus, with suitable pointer and focus styling.
+- [x] Provide accessible named controls, keyboard activation and an output emitting the selected planet ID. Keep interaction state local to the child; the Sun is visual only.
+- [x] Prevent tooltip clipping and obstruction of planet activation. Do not add a persistent selection panel.
 
 Acceptance: every planet can be focused and activated by keyboard or pointer, and its brief information is readable.
 
-### 2.4 — Navigation
-- [ ] Have the parent navigate using the existing `/planet/:id` route when the child emits a selected ID.
-- [ ] Verify all eight destinations, direct profile entry, back navigation and missing-ID behavior. Preserve the reusable profile and paramMap/switchMap implementation.
+Completed December 16, 2026. The student implemented controls, typed selection output, local hover/focus state, anchored tooltips, Escape dismissal and cancellable pointer-close behavior, and reports these working in the browser. The December 15 tooltip-container CSS correction passed the Angular production build. At closeout, all 21 Angular tests passed, including six new interaction cases for pointer content/ARIA association, focus retention with Escape, pointer travel/close delay and click/Enter/Space selection. Visual placement and clipping acceptance are student-reported; unit tests do not measure browser layout. Milestone 2.3 remains uncommitted. Parent routing is next in 2.4, and overall sizing/wireframe refinement remains 2.5.
+
+### 2.4 — Navigation (complete)
+- [x] Have the parent navigate using the existing `/planet/:id` route when the child emits a selected ID.
+- [x] Verify all eight destinations, direct profile entry, back navigation and missing-ID behavior. Preserve the reusable profile and paramMap/switchMap implementation.
 
 Acceptance: every selectable planet opens its matching backend-supplied profile and the visitor can return to the overview.
 
-### 2.5 — Styling and verification
-- [ ] Match the submitted homepage layout with header, title, introduction, centered map and clean styles. Adjust component size and screen coverage, visual spacing and target sizes. The student explicitly deferred these refinements at milestone 2.1 acceptance.
-- [ ] Run relevant Angular tests, adding rendering/interaction/navigation coverage as appropriate, and both production builds. Summary fixtures must reflect the revised contract.
-- [ ] Perform manual live API/proxy and browser acceptance checks, or record any checks not performed. Confirm loading, empty, network/error and unknown-ID behavior remains usable.
-- [ ] Update PROGRESS.md with actual results, limitations and next steps.
+Completed December 16, 2026. The student connected Router in the parent. All 29 Angular tests and the Angular production build passed during the routing review. Eight RouterTestingHarness cases verify actual marker clicks, matching profile URLs/detail requests/content, and return-link navigation. Existing direct-entry and unknown-ID/error/recovery tests also pass. The student then confirmed browser Back, Enter/Space selection, direct URLs and the missing-planet message. Browser acceptance is student-reported; application files were not edited by Codex.
+
+### 2.5 — Styling and verification (complete)
+- [x] Match the submitted homepage layout with header, title, introduction, centered map and clean styles. Adjust component size and screen coverage, visual spacing and target sizes. The student explicitly deferred these refinements at milestone 2.1 acceptance.
+- [x] Run relevant Angular tests, adding rendering/interaction/navigation coverage as appropriate, and both production builds. Summary fixtures must reflect the revised contract.
+- [x] Perform manual live API/proxy and browser acceptance checks, or record any checks not performed. Confirm loading, empty, network/error and unknown-ID behavior remains usable.
+- [x] Update PROGRESS.md with actual results, limitations and next steps.
+
+Completed December 16, 2026. The student applied shared dark styling, shell spacing, viewport-aware map sizing, a centered title/introduction and wrapping planet navigation, with their preferred link borders. They accepted link activation/hover/focus, map sizing and tooltip behavior as the development baseline; final visual refinements remain Sprint 5 work. All 29 Angular tests across four files, Angular's production build and Express's TypeScript build passed against the final source. Fresh live direct/proxied checks verified both eight-planet lists, 16 matching details and six exact-ID 404 responses; three overview/profile URL requests returned the Angular HTML shell. Loading/empty/failure behavior is covered by controlled HTTP tests, without mutating or stopping the live backend. Browser acceptance is student-reported; no independent browser layout, minimum target-size measurements or browser automation were performed. One nonblocking trailing-whitespace issue remains for student cleanup in the overview template. Sprint 2 is closed; changes for 2.3–2.5 remain uncommitted. Continue with guided Sprint 3 planning.
 
 Sprint acceptance: the Sun, eight ordered orbital paths and eight Express-supplied planets are visible, labeled not to scale, and selectable by pointer and keyboard with visible focus, transient tooltips and correct profile navigation. Existing request/error behavior is preserved; relevant checks pass or limitations are recorded.
 
