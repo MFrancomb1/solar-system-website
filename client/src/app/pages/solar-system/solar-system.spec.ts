@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { PlanetSummary } from '../../../models/planet';
+import { PlanetDetail, PlanetSummary } from '../../../models/planet';
 import { routes } from '../../app.routes';
 import { SolarSystem } from './solar-system';
 
@@ -20,6 +20,21 @@ const allPlanets: PlanetSummary[] = [
   orbitalOrder: index + 1,
   description: name + ' description from the test backend.',
 }));
+
+const allPlanetDetails: PlanetDetail[] = allPlanets.map((planet, index) => {
+  const previous = allPlanets[index - 1];
+  const next = allPlanets[index + 1];
+
+  return {
+    ...planet,
+    image: null,
+    pointsOfInterest: [],
+    navigation: {
+      previous: previous ? { id: previous.id, name: previous.name } : null,
+      next: next ? { id: next.id, name: next.name } : null,
+    },
+  };
+});
 
 describe('SolarSystem', () => {
   let fixture: ComponentFixture<SolarSystem>;
@@ -103,7 +118,7 @@ describe('SolarSystem map navigation', () => {
 
   afterEach(() => http.verify());
 
-  it.each(allPlanets)('opens $name from its marker and returns to the overview', async planet => {
+  it.each(allPlanetDetails)('opens $name from its marker and returns to the overview', async planet => {
     const marker = harness.routeNativeElement?.querySelector(
       '[aria-label="View ' + planet.name + ' profile"]',
     ) as SVGCircleElement;

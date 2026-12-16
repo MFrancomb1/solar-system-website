@@ -6,8 +6,47 @@
       <p>Loading planet…</p>
     }
     @case ('success') {
-      <h2>{{ state.planet.name }}</h2>
-      <p>{{ state.planet.description }}</p>
+      <section class="profile-layout" aria-labelledby="planet-name">
+          <header class="profile-intro">
+            <h2 id="planet-name">{{ state.planet.name }}</h2>
+            <p>{{ state.planet.description }}</p>
+          </header>
+
+          <div class="profile-viewer">
+            <app-planet-viewer
+              [image]="state.planet.image"
+              [pointsOfInterest]="state.planet.pointsOfInterest"
+              [selectedPoiId]="selectedPoiId()"
+              (poiSelected)="onPoiSelected($event, state.planet)"
+            />
+        </div>
+
+        @if (getSelectedPoi(state.planet); as poi) {
+          <app-poi-panel
+            class="profile-panel"
+            [poi]="poi"
+            (closed)="closePoi()"
+          />
+        }
+      </section>
+
+      <nav class="planet-navigation" aria-label="Planet navigation">
+        @if (state.planet.navigation.previous; as previous) {
+          <a
+            class="previous-planet"
+            [routerLink]="['/planet', previous.id]"
+            rel="prev"
+          >← Previous: {{ previous.name }}</a>
+        }
+        @if (state.planet.navigation.next; as next) {
+          <a
+            class="next-planet"
+            [routerLink]="['/planet', next.id]"
+            rel="next"
+          >Next: {{ next.name }} →</a>
+        }
+      </nav>
+
     }
     @case ('error') {
       <p role="alert">{{ state.message }}</p>

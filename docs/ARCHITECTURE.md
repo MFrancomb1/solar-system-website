@@ -12,7 +12,7 @@
 
 Initial installed versions: Angular framework 21.2.26, project-local Angular CLI 21.2.31, Tailwind CSS 4.3.5, Express 5.3.0, and server TypeScript 5.9.3. The local CLI patch was resolved from the generated package range; the global generator remains 21.2.29. Tailwind uses its PostCSS plugin, following the [official Angular setup](https://tailwindcss.com/docs/installation/framework-guides/angular). The server uses `tsx watch` for development and `tsc` followed by Node.js for compiled execution.
 
-Sprint 2 decisions were established in [the kickoff](Sprint-2-kickoff.md). Approved design choices below describe the implementation target; current implementation status is recorded separately.
+Sprint 2 decisions were established in [its kickoff](Sprint-2-kickoff.md); Sprint 3 decisions are established in [the approved profile kickoff](Sprint-3-kickoff.md). Approved design choices below describe the implementation target; current implementation status is recorded separately.
 
 ## Repository layout
 ```text
@@ -28,8 +28,8 @@ This layout is now initialized with separate package manifests. Deployment remai
 - Application shell: shared header and router outlet, with dark global styling and shell spacing (implemented).
 - Solar system page: centered title/introduction before the API state block and wrapping backend-supplied planet navigation (implemented); owns API loading/success/empty/error handling and profile navigation. The student accepted their link-border styling as a development baseline, with final visual refinements reserved for Sprint 5.
 - Orbital-map child: `client/src/app/pages/solar-system/orbital-map/`. Milestones 2.1–2.5 are complete. The child receives API summaries through a required signal input; computed render records combine summaries with ID-keyed frontend display settings and calculated positions. SVG loops render paths and named, focusable planet controls; click/Enter/Space emit a typed planetSelected ID. Local hover/focus signals and a dismissal flag drive the HTML tooltip, with SVG-relative placement, side flipping, width clamping, a cancellable close delay and Escape dismissal. Pending close timers are canceled on destruction. The parent mounts the map only for successful nonempty results, preserving request states and profile links. Its handler injects Router and navigates to `/planet/:id`; all-eight marker/profile/return integration tests pass, and the student confirmed browser Back, keyboard selection, direct URLs and missing-ID behavior. Records without display configuration are skipped. The map scales within a viewport-aware width cap; the student accepted current sizing and tooltip behavior. Browser layout and target sizes have not been independently measured.
-- Planet profile page: reads route IDs through paramMap/switchMap and displays the name/description (implemented); selected-hotspot state is later work.
-- Planet viewer and information panel: images, hotspots and topic switching are planned for Sprint 3.
+- Planet profile page: implemented flexible grid, route/HTTP states, local nullable selected-POI-ID signal, derived selected content and backend-supplied previous/next RouterLinks. The existing paramMap/switchMap resets selection on route emissions and cancels obsolete requests. Topic changes make no JSON request and retain the viewer; close clears selection and restores marker focus.
+- PlanetViewer and PoiPanel: implemented under the profile directory. Viewer has typed image/POI/selected-ID inputs and ID output, image/markers in the sample's 1024 x 991 viewBox, valid-coordinate filtering and named click/Enter/Space controls. Signal view queries support focus return. Panel has a required POI input and close output, text/source and optional image/credit rendering. Both use URL-keyed failed-image signals; changing to a different image URL recovers rendering. Missing main images show a fallback without markers.
 - PlanetService: centralizes typed HTTP requests (implemented); components own loading/success/error view states and templates render them through AsyncPipe.
 
 Development requests use relative /api URLs. Angular's development server forwards /api/** to Express on localhost:3000 through client/proxy.conf.json. Production hosting and connectivity are still open.
@@ -42,7 +42,23 @@ Orbital-map tests supply the required input through fixture.componentRef.setInpu
 
 Interaction tests dispatch pointer, focus and keyboard events through the DOM to verify tooltip content/ARIA association, Escape dismissal while retaining focus, and click/Enter/Space output IDs. Vitest's fake clock checks delayed close cancellation during pointer travel into the box. Visual placement and clipping rely on the student's browser acceptance rather than unit-test layout measurements.
 
-Keep the existing pages/services/models layout and avoid additional component splitting until needed.
+Keep the existing pages/services/models layout. Sprint 3 introduces only the focused profile children described below, when their milestones need them.
+
+### Planet-profile responsibilities (implemented Sprint 3 design)
+
+Verified December 16: 47 Angular tests across six files, four server data tests and both production builds passed. The student accepted the core viewer/panel/navigation browser flow. Desktop grid places introduction/panel beside the viewer; narrow layout orders introduction, viewer and panel. The panel scrolls within a bounded height. The main JPEG's black background and current colors are accepted development styling, with refinements deferred to Sprint 5. Independent layout/target-size/accessibility measurements remain outstanding.
+
+- Build one fully interactive Earth profile using a reusable layout for all eight planets. Start with an approximately 40% introduction/panel and 60% viewer desktop grid, a continuous background inherited from the shared dark shell, and a usable stacked narrow-screen fallback. Preserve plain navigation links. No visible column divider or separate column backgrounds.
+- The introduction and dominant planet viewer appear first; the POI panel is initially absent. Selecting topics reveals or updates the panel without obscuring, moving away from or recreating the viewer. Accommodate longer content without pushing the viewer away. No redundant visible topic selector or pill-shaped POI controls.
+- Retain the routed `PlanetProfile` as owner of route/HTTP states, layout, selected POI ID, derived selected content and navigation. Preserve `paramMap`/`switchMap`, request cancellation, `AsyncPipe`, errors and the overview return link in every state.
+- `PlanetViewer` receives typed image/POI inputs and the selected ID, renders the SVG image and hotspots, and emits a typed `poiSelected` ID. It makes no JSON requests and owns no routing; the browser loads the image resource separately.
+- `PoiPanel` receives the selected POI, renders text, optional image and source/credit, and emits a close event. It owns neither HTTP retrieval nor independent selection state.
+- Keep the selected POI ID in a local nullable signal, initially `null`; derive the selected POI from the current planet. Another valid hotspot switches content, repeated selection leaves the panel open, and close clears selection. Render the panel with `@if` only for a valid selection. Reset selection on planet ID changes, including browser history and recovery after errors. Keep selection out of URLs, storage and global services.
+- Use native SVG `<image>` and markers within one responsive viewBox. The current Earth viewer uses `0 0 1024 991`, matching the curated JPEG rectangle; normalized X/Y percentages map to that rectangle. Preserve its aspect ratio. New imagery with other aspect ratios must map markers to its actual rendered image rectangle in Sprint 4. Positions are thematic interface locations, not precise geography.
+- Hotspots are the keyboard-accessible primary controls: meaningful labels, focusable SVG button semantics, visible focus, click/Enter/Space activation, prevention of unintended Space scrolling, usable targets and selected-state indication. Give the viewer an accessible description without hiding interactive descendants. Label the panel, use a named native close button and retain usable focus after dismissal. Omit malformed markers gracefully.
+- Milestones were student-applied and reviewed incrementally: layout, detail contract/content, viewer controls, panel/state and navigation. The existing RxJS/AsyncPipe request flow was retained. Selected content is derived by a small parent method from the current view-state planet and selection signal, without duplicating planet data or adding a subscription.
+
+Dynamic layout expansion, panel transitions, background refinements and connecting lines remain optional Sprint 5 polish. No new visualization/state dependencies or generalized video architecture are needed for Sprint 3.
 
 ### Orbital-map responsibilities (confirmed Sprint 2 design)
 
@@ -64,7 +80,7 @@ Angular owns browser navigation; Express owns API routes. Both browser routes ar
 
 ## Sprint 1 API contract (implemented baseline)
 
-This contract describes the verified Sprint 1 closeout using local Earth/Mars records and is retained as the milestone 2.1 checkpoint baseline. The student implemented the API and Angular connection/views with guided review. The current working tree implements the Sprint 2 extension described below, including coordinated frontend updates and live verification. External data integration is deferred to Sprint 4.
+This contract describes the verified Sprint 1 closeout using local Earth/Mars records and is retained as the milestone 2.1 checkpoint baseline. The student implemented the API and Angular connection/views with guided review. Sprint 2 and Sprint 3 extensions are described below, with coordinated frontend updates and live verification. External data integration is deferred to Sprint 4.
 
 | Method/path | Purpose |
 | --- | --- |
@@ -117,20 +133,41 @@ An empty collection returns HTTP 200 with `[]`. No write endpoints or database a
 
 - The local dataset contains Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune, with orbitalOrder values 1 through 8. The list remains sorted by ascending orbitalOrder.
 - The existing `description` field is required in list summaries as well as details. A Sprint 2 summary contains `id`, `name`, `orbitalOrder` and `description`, without a separate `summary` field. Descriptions are available for later tooltips without per-hover HTTP requests.
-- Frontend PlanetSummary requires `description: string`, and summary test fixtures include it. PlanetDetail is a named alias of PlanetSummary while both shapes match; the detail response shape does not change.
+- Frontend PlanetSummary requires `description: string`, and summary test fixtures include it. At the Sprint 2 checkpoint, PlanetDetail was a named alias of PlanetSummary while both shapes matched; Sprint 3 deliberately replaces that alias with the extended interface below.
 - Preserve direct JSON responses, HTTP 200 with `[]` for an empty list, exact case-sensitive ID lookup, and the existing HTTP 404 error shape. The detail endpoint and browser routes remain unchanged.
 - Verified December 3: all eight ordered summaries and matching detail records returned through Express on port 3000 and Angular's proxy on port 4200. Unknown/case-mismatched IDs returned the agreed JSON error with HTTP 404. The list route preserves the local array's existing order. The student reports successful API-fed map/list rendering; source review, controlled HTTP tests and the child-input regression cover the preserved request states and input updates.
 - Milestone 2.2 is complete; its implementation and verification are included in the milestone 2.2 checkpoint. The earlier milestone 2.1 checkpoint retains the verified Sprint 1 backend contract.
 - Refreshed at Sprint 2 closeout December 16: both ordered eight-planet lists matched through ports 3000/4200, all 16 detail responses matched their summaries, and six unknown/case-mismatched ID requests returned the agreed 404 JSON. The Angular tests (29) and both production builds passed. Live empty/failure states were not induced; controlled HTTP tests cover those paths.
 
-## Future contract extensions (not implemented)
+## Sprint 3 detail extension (implemented and verified)
 
-Image references, points of interest, media and source links are deferred. Orbital display colors and coordinates belong to the confirmed frontend rendering configuration, rather than a new API extension. A point of interest may later include id, title, description, normalized image-relative hotspot coordinates, and optional media/source links. A separate points-of-interest endpoint can be added if needed. Prefer additive extensions; renaming existing fields or changing their types requires coordinated server/client updates.
+Milestone 3.2 expands only GET `/api/planets/:id`, preserving the direct object response, exact case-sensitive lookup and existing 404 JSON. GET `/api/planets` stays a direct array of the four existing summary fields, ordered by `orbitalOrder`; empty collections remain HTTP 200 `[]`. No new JSON endpoint, write API or database is planned.
 
-Use consistent units for any scientific measurements and keep display coordinates separate from scientific orbital or geographic data. Hotspot placement should not imply precise geography unless verified.
+Frontend `PlanetDetail` now extends `PlanetSummary`; backend types and detail fixtures agree with it. Server `Planet` stores the four base fields plus image/POIs; `PlanetDetail` adds derived navigation. The separate packages maintain their own declarations without importing client source into the server. `PlanetService.getPlanet(id)` retains its existing request. Current shape:
+
+| Detail field/type | Current contract |
+| --- | --- |
+| `image: ImageReference \| null` | Main image metadata or explicit absence |
+| `pointsOfInterest: PointOfInterest[]` | All topics included in the detail response; empty when absent |
+| `navigation: PlanetNavigation` | Nullable `previous` and `next` lightweight planet references |
+| `ImageReference` | Required `url` and meaningful `alt`; optional `credit` and `sourceUrl` |
+| `PointOfInterest` | Required `id`, `title`, `description` and `position: { x: number; y: number }`; optional `image` and `sourceUrl` |
+| `PlanetReference` | Required `id` and `name` |
+
+POI IDs are unique within a planet; positions are finite and within 0–100. Earth has Atmosphere (78,26), Oceans (25,65) and Exploration (48,40), with curated descriptions and verified NASA source links. Other planets retain existing text, `image: null`, `pointsOfInterest: []`, valid navigation and a graceful fallback. Missing main images or optional media do not break a profile. Topic switching makes no additional JSON requests; images load separately as resources.
+
+Express derives neighbors from the existing dataset sorted by `orbitalOrder`, without duplicating neighbor data or maintaining a frontend order list. No wraparound: Mercury has `previous: null`; Neptune has `next: null`. Render plain `RouterLink` anchors only for available references in 3.5. Preserve direct entry, refresh, browser history and the overview return link.
+
+Fixed imagery is stored in `client/public/images/planets/`; optional local POI images can later use `client/public/images/poi/`. Angular's existing public asset glob supports these paths. Express supplies `/images/planets/npp-cropped_print.jpg` and attribution metadata; Angular serves the file. No Express static middleware or proxy changes were added. The student explicitly chose to retain the two larger source JPEGs until Sprint 5 to preserve options for final layout/resolution decisions. Do not remove them during Sprint 3 cleanup or Sprint 4. They are also copied into production assets; revisit their disposition during Sprint 5 polish.
+
+Selected NASA Earth image: npp-cropped_print.jpg, 1024 x 991, 446,230 bytes, from [NPP Blue Marble](https://science.nasa.gov/svs/npp-blue-marble-2/). Full credit: NASA/NOAA/GSFC/Suomi NPP/VIIRS/Norman Kuring, verified against [SVS](https://svs.gsfc.nasa.gov/30002); educational use was checked against NASA's media guidelines during asset selection. This is a VIIRS/Suomi NPP composite using observations from January 4, 2012. Alt text and source URL are supplied in the response. The JPEG has opaque black corners. Stable imagery keeps curated hotspots aligned. Text/source and optional image rendering are implemented; generalized video handling remains deferred. Sprint 4 can normalize external content behind the same contract.
+
+Existing overview/request-state/route-reuse/cancellation coverage is preserved. Detail fixtures are separate from summary fixtures, including the all-eight routing tests. New viewer/panel tests cover typed data rendering, malformed coordinates, click/Enter/Space, selected state, focus restoration, optional media, missing images and failed-image recovery. Parent integration covers selection/switch/repeat/close/reset, no extra JSON requests, retaining viewer DOM, error recovery and navigation boundaries. Four Node/tsx server tests cover all-eight neighbors, Earth data validity, exact IDs and sorting a copy. Live closeout verified two unchanged matching summary lists, 16 matching rich details and neighbors, six exact-ID 404s, and exact Earth JPEG bytes through Angular. Three browser URLs returned the HTML shell. These do not establish browser layout, image/marker alignment, target usability or panel overflow; browser acceptance is student-reported.
+
+Orbital display configuration remains frontend-owned and separate from API content. Use consistent units for scientific measurements and keep thematic hotspot positions separate from scientific geographic data.
 
 ## Data sources
 NASA Image and Video Library and Solar System OpenData are candidates; NASA APOD and other services are optional. Verify availability, authentication, usage terms, attribution and response schemas before integrating. Curated local topic descriptions and hotspot coordinates may supplement external data. Keep secrets server-side; handle missing data and upstream failures.
 
 ## Open decisions
-Profile/media schema extensions, external providers, deployment/production connectivity, default profile topic-panel state and final header destinations remain open. Development connectivity uses Angular's proxy. SVG, the orbital-map component boundary, frontend display configuration and the list-description extension are confirmed. Sprint 2 includes basic SVG scaling and keyboard accessibility; a dedicated vertical mobile visualization remains deferred.
+External providers, remaining seven profiles' imagery/POIs, deployment/production connectivity and final header destinations remain open. Sprint 3 component boundaries, rich detail, image-relative hotspots, initially closed local selection, Angular-served imagery and nonwrapping navigation are implemented. External API integration remains Sprint 4; local curated content is not a replacement. Development connectivity uses Angular's proxy. A dedicated vertical mobile overview remains deferred.

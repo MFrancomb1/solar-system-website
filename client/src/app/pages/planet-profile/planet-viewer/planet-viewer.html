@@ -1,0 +1,71 @@
+@if (availableImage(); as planetImage) {
+    <figure>
+        <svg
+            viewBox="0 0 1024 991"
+            role="group"
+            [attr.aria-label]="planetImage.alt"
+        >
+            <image
+                [attr.href]="planetImage.url"
+                x="0"
+                y="0"
+                width="1024"
+                height="991"
+                preserveAspectRatio="xMidYMid meet"
+                (error)="failedImageUrl.set(planetImage.url)"
+            />
+            @for (poi of renderedPois(); track poi.id) {
+                <g
+                    class="poi-control"
+                    role="button"
+                    tabindex="0"
+                    [attr.aria-label]="'Explore ' + poi.title"
+                    [attr.aria-pressed]="selectedPoiId() === poi.id"
+                    [class.is-selected]="selectedPoiId() === poi.id"
+                    [attr.transform]="'translate(' + poi.x + ' ' + poi.y + ')'"
+                    (click)="poiSelected.emit(poi.id)"
+                    (keydown.enter)="poiSelected.emit(poi.id)"
+                    (keydown.space)="$event.preventDefault()"
+                    (keyup.space)="poiSelected.emit(poi.id)"
+                    #poiControl
+                    [attr.data-poi-id]="poi.id"
+                >
+                    <title>{{ poi.title }}</title>
+
+                    <circle
+                        r="18"
+                        fill="transparent"
+                        stroke="transparent"
+                        stroke-width="24"
+                        vector-effect="non-scaling-stroke"
+                        pointer-events="all"
+                    />
+
+                    <circle
+                        class="poi-marker"
+                        r="14"
+                        vector-effect="non-scaling-stroke"
+                        pointer-events="none"
+                    />
+                </g>
+            }
+        </svg>
+
+        @if (planetImage.credit || planetImage.sourceUrl) {
+            <figcaption>
+                @if (planetImage.credit) {
+                    <span>{{ planetImage.credit }}</span>
+                }
+                @if (planetImage.sourceUrl) {
+                    <a
+                        [href]="planetImage.sourceUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >Image source</a>
+                }
+            </figcaption>
+        }
+    </figure>
+} @else {
+    <p>Planet image unavailable.</p>
+}

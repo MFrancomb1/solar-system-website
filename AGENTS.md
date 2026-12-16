@@ -15,7 +15,8 @@ This repository is an educational solar system website for SEIS 622. Learning An
 - Keep external API credentials on the server; never commit secrets. Do not introduce dependencies or major architecture changes without explaining why.
 - For substantial changes, explain the proposed approach and wait for approval before editing. For explicitly requested small changes, keep edits focused.
 - Explain Angular concepts and significant implementation choices so the student can understand and maintain the code.
-- Run relevant available checks; report actual results and any checks not run. Do not claim unverified success.
+- Verification cadence (student preference): reserve automated tests and builds for sprint closeout, troubleshooting when something breaks, or an explicit student request. For routine guided edits and milestone reviews, use focused source inspection and student browser feedback; do not rerun tests/builds after every small change. Report actual results and checks not run; do not claim unverified success.
+- Formatting is not a sprint-closeout requirement. Skip formatting/whitespace checks and formatting-only cleanup unless the student explicitly requests them; do not block functional closeout on earlier whitespace findings.
 
 ## Handoff
 At the end of a meaningful implementation session, update `docs/PROGRESS.md` with completed work, changed files, verification, blockers, and next steps. Update architecture or roadmap only when decisions or scope actually change. Do not commit or push unless requested.

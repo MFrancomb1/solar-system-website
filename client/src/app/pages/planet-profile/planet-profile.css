@@ -1,0 +1,85 @@
+:host {
+    display: block;
+}
+
+.profile-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+        "intro viewer"
+        "panel viewer";
+    column-gap: clamp(1.5rem, 4vw, 4rem);
+    row-gap: 1.5rem;
+    align-items: start;
+    margin-top: 1.5rem;
+}
+
+.profile-intro {
+    grid-area: intro;
+}
+
+.profile-intro h2 {
+    margin: 0;
+    color: #f8fafc;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.profile-intro p {
+    margin: 1rem 0 0;
+    color: #cbd5e1;
+    overflow-wrap: anywhere;
+}
+
+.profile-viewer {
+    width: 100%;
+    max-width: 40rem;
+    margin-inline: auto;
+    grid-area: viewer;
+}
+
+.profile-panel {
+    grid-area: panel;
+    min-width: 0;
+}
+
+@media (max-width: 48rem) {
+    .profile-layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto auto;
+        grid-template-areas:
+            "intro"
+            "viewer"
+            "panel";
+    }
+}
+
+.planet-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.planet-navigation a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: #cbd5e1;
+    text-decoration: underline;
+}
+
+.planet-navigation .next-planet {
+    margin-inline-start: auto;
+}
+
+.planet-navigation a:hover {
+    color: #f8fafc;
+}
+
+.planet-navigation a:focus-visible {
+    outline: 2px solid #7dd3fc;
+    outline-offset: 3px;
+}

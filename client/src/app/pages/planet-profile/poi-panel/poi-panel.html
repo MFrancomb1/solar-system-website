@@ -1,0 +1,52 @@
+<section class="poi-panel" aria-labelledby="poi-title" tabindex="0">
+    <header class="panel-heading">
+        <h3 id="poi-title">{{ poi().title }}</h3>
+
+        <button
+            type="button"
+            aria-label="Close point of interest panel"
+            (click)="closed.emit()"
+        >Close</button>
+    </header>
+
+    <p aria-live="polite">{{ poi().description }}</p>
+
+    @if (poi().image; as poiImage) {
+        @if (failedImageUrl() !== poiImage.url) {
+            <figure class="poi-media">
+                <img
+                    [src]="poiImage.url"
+                    [alt]="poiImage.alt"
+                    loading="lazy"
+                    (error)="failedImageUrl.set(poiImage.url)"
+            />
+
+                @if (poiImage.credit || poiImage.sourceUrl) {
+                    <figcaption>
+                        @if (poiImage.credit) {
+                            <span>{{ poiImage.credit }}</span>
+                        }
+
+                        @if (poiImage.sourceUrl) {
+                            <a
+                                [href]="poiImage.sourceUrl"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >Image source</a>
+                        }
+                    </figcaption>
+                }
+            </figure>
+        } @else {
+            <p>Image unavailable.</p>
+        }
+    }
+
+    @if (poi().sourceUrl; as sourceUrl) {
+        <a
+            [href]="sourceUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+        >Learn more</a>
+    }
+</section>

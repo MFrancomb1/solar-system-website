@@ -1,0 +1,52 @@
+:host {
+    display: block;
+}
+
+figure {
+    margin: 0;
+}
+
+svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    color: #cdb5e1;
+    font-size: 0.75rem;
+}
+
+figcaption a {
+    color: #7dd3fc;
+    text-decoration: underline;
+}
+
+.poi-control {
+    cursor: pointer;
+}
+
+.poi-marker {
+    fill: #0b1020;
+    stroke: #f8fafc;
+    stroke-width: 2;
+}
+
+.poi-control:hover .poi-marker,
+.poi-control.is-selected .poi-marker {
+    fill: #38bdf8;
+}
+
+.poi-control:focus-visible {
+    outline: none;
+}
+
+.poi-control:focus-visible .poi-marker {
+    fill: #38bdf8;
+    stroke: #ffffff;
+    stroke-width: 5;
+}
